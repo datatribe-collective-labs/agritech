@@ -77,6 +77,73 @@ The fact table has a grain of one row per plant, while the dimension tables defi
 The data mart which supports machine learning consists of 4 tables covering dominant annual features, seasonal features, planting features, and city suitability. It also supports the API with plant profiles as well as city companions derived from the haversine distance, which ranks cities per plant occurrence and keeps the nearest plant within 500 kilometers.
 The model makes use of a defensive approach via more than 80 generic tests across staging, intermediate, marts, warehouse, and seeds, and ensures that a failing test stops the build before bad data reaches the marts. The weekly model retrain begins with its own data
 health check for the right amount of cities, crops, no duplicates, and a fingerprint check that skips the run if nothing changed.
+  <br>
+  <br>
+### MACHINE LEARNING: CROP SUITABILITY
+
+The machine learning model learns from the table mart_species_city_suitability, as shown in the model above. It scores every crop in every city, ranks the crops inside each city, then learns from one table from the table.. The latest run used 1,886 rows, which equates to 46 cities multiplied by 41 crops.
+Each row is labeled as 1 for each GBIF plant record which has a crop situated within 100 km of the city, and 0 for the others. Of these, 16.6% of rows are labelled as 1, signalling areas where a record was taken as represented in the source data. This ultimately shows that no record was taken for 0 labels.
+The following models were compared: RandomForestClassifier, LogisticRegression, KNeighborsClassifier and XGBClassifier. In all, RandomForestClassifier had the best accuracy at 64.8%, and couldn't handle missing values, but XGBClassifier became the preferred choice since it ticked all the boxes for handling missing values and explainability, even though it emerged as the second-best accurate model.
+
+
+  <div align="center">
+  <img src="https://github.com/datatribe-collective-labs/agritech/blob/main/images/ml%20system%20design.png?raw=true" />
+  <br>
+   <sub><b>Machine Learning Workflow</b></sub>
+</div>
+<br>
+The model uses a leave-one-out strategy by training on all other cities and never seeing the data from the city being tested. This approach is viewed as stricter than a
+random split, which would let the model learn a city's climate from its neighbouring rows
+and look better than it truly is. Here, the scores are dependent on two simple baselines:
+
+- **Popularity**: which measures how often the crop is recorded in other cities) and 
+- **trait fit**: representing the share of plain fit checks that the crop passes
+<br>
+<div align="center">
+  <img src="https://github.com/datatribe-collective-labs/agritech/blob/main/images/ml%20leave%20one%20out.png?raw=true" />
+  <br>
+   <sub><b>Model's Leave One Out Strategy</b></sub>
+</div>
+<br>
+
+### Model Explainability With SHAP (Shapely Adaptive Explanations)
+
+The system does not only produce crop suitability scores; it also provides explanations for why a crop receives a particular score using SHAP to identify how individual input features influence the model's prediction.
+Each feature contributes either positively or negatively to the final score as follows:
+Positive contribution: pushes the predicted score higher.
+Negative contribution: pulls the predicted score lower.
+Base value: represents the model's starting prediction before individual feature contributions are applied.
+Together, the base value and feature contributions explain the relevant model output to a potential farmer.
+
+### Important limitations of SHAP
+
+The use of SHAP as an explainability aid only highlights how the model arrived at a prediction. It does not establish the actual biological reasons why a crop grows well in a particular environment.
+
+### Retraining & Serving Model Through MLOPS (Machine Learning Operations)
+
+The system is designed to periodically update its machine learning model as new environmental and data become available. Model retraining is automated through Apache Airflow and takes place every Sunday at 09:00, in the aftermath of the daily data pipeline runs at 06:00. It allows the retraining process to use the latest available soil, climate and other relevant data already loaded into the database. Here, the system is automated to build the model’s input table to ensure that the training data reflects the latest available information; then it checks if the data meets the minimum requirements such as:
+
+- Sufficient numbers of cities and crops.
+- No duplicate city-crop combinations.
+- No mostly empty features.
+Both outcome classes are represented in the training labels.
+
+  <br>
+<div align="center">
+  <img src="https://github.com/datatribe-collective-labs/agritech/blob/main/images/mlops%20workflow.png?raw=true" />
+  <br>
+   <sub><b>MLOPS Workflow</b></sub>
+</div>
+  <br>
+Then, the system calculates a fingerprint of the training dataset and compares it with the fingerprint associated with the most recently deployed model. If the fingerprints match, then it means the data had not changed, so retraining is skipped instead of unnecessarily rebuilding the model to avoid waste. But if the data passes the validation test and had changed, the system trains and evaluates a new model, applying two performance requirements:
+
+- The new model must perform better than the strongest baseline.
+- Its AUC must not be more than 0.03 below the currently deployed model's Area Under the Curve.
+If either requirement fails, then the new model is automatically rejected and recorded, and the Airflow task is marked as failed, while the previously deployed model remains available.
+Also, as a statistical safeguard, if the 95% confidence interval for the performance improvement includes zero, the system issues a warning and does not automatically reject the model, but indicates that the observed improvement may be due to chance.
+The accepted model is published, and the system updates the crop suitability scores table and the explanations table.
+
+
 
   <br>
   <br>
