@@ -143,8 +143,42 @@ Then, the system calculates a fingerprint of the training dataset and compares i
 If either requirement fails, then the new model is automatically rejected and recorded, and the Airflow task is marked as failed, while the previously deployed model remains available.
 Also, as a statistical safeguard, if the 95% confidence interval for the performance improvement includes zero, the system issues a warning and does not automatically reject the model, but indicates that the observed improvement may be due to chance.
 The accepted model is published, and the system updates the crop suitability scores table and the explanations table.
+<br>
+<br>
 
+### Application Migration & Deployment To UpCloud
 
+Relate platform was initially developed and tested locally using Docker Compose, with Airflow, dbt, and PostgreSQL running in separate containers. As the project progressed, the infrastructure had to be migrated to UpCloud to provide a more reliable deployment environment.
+
+UpCloud was selected primarily for its EU data residency, predictable operating costs, and the flexibility to combine a managed database with a self-managed Linux server. The deployment was established in the Helsinki zone (FI-HEL2), using one cloud server (2 CPU, 8 GB RAM) and one managed PostgreSQL instance (2 CPU, 8 GB RAM, 10 GB storage).
+The migration began with provisioning the managed PostgreSQL database and cloud server, followed by configuring their private network connection. SSH access and database connectivity were verified before installing the project’s dependencies. Since the default Ubuntu image came with Python 3.14, which was incompatible with Airflow 2.9.1, Python 3.11 was installed separately.
+At this point, an architectural decision on the containerization, which comes with a trade-off but a manageable side-effect for the MVP, had to be made: Rather than retaining Docker on the server, the deployment adopted individual Python virtual environments for Airflow and dbt to reduce resource overhead given the limited budget and avoid dependency conflicts. Airflow was configured with its own metadata database for auditing, LocalExecutor for parallel task execution, and systemd services to ensure that applications restart after server reboots or failures.
+
+<br>
+<div align="center">
+  <img src="https://github.com/datatribe-collective-labs/agritech/blob/main/images/upcloud.png?raw=true" />
+  <br>
+   <sub><b>Upcloud Architecture</b></sub>
+</div>
+  <br>
+Given that the infrastructural setup had reached an optimal level, the data pipelines and dbt transformations were migrated. Thereafter, the database schemas and seed tables were established, the different data layers built and tested, and historical NASA climate data loaded. The subsequent layers, including API, Machine Learning Model, AI assistant, and monitoring services, were subsequently deployed on the same server.
+
+#### Challenges Encountered During Migration
+
+During the migration, several configuration issues were encountered, including delayed private network availability, outdated container paths, missing database tables, and connection settings that could allow jobs to fall back to a local database. These were addressed through configuration adjustments and improved deployment checks. The soil data pipeline also exceeded its original 30-minute timeout, taking approximately 35 minutes to process 55 cities. Its timeout was consequently increased to 90 minutes.
+
+<br>
+<div align="center">
+  <img src="https://github.com/datatribe-collective-labs/agritech/blob/main/images/challenges%20and%20cost.png?raw=true" />
+  <br>
+   <sub><b>Upcloud Architecture</b></sub>
+</div>
+  <br>
+  
+#### Multi-User API Load Testing & Cost
+
+A load test was conducted to assess the capacity of the deployment. At 20 and 100 simulated users, the API recorded no failures, with 95% of responses taking less than 80 milliseconds. At 500 users, approximately 7% of requests failed because the database connection pool became exhausted. This led to the introduction of a 60-second cache for read-only responses, two API workers, an expanded connection pool, and a fast busy response when capacity is reached. 
+The deployment demonstrates that relatively modest cloud infrastructure on Upcloud can support the platform's data engineering, machine learning, API, Machine Learning and AI assistant services at a fair price of 3.36 Euros daily.
 
   <br>
   <br>
