@@ -79,6 +79,7 @@ The model makes use of a defensive approach via more than 80 generic tests acros
 health check for the right amount of cities, crops, no duplicates, and a fingerprint check that skips the run if nothing changed.
   <br>
   <br>
+  
 ### MACHINE LEARNING: CROP SUITABILITY
 
 The machine learning model learns from the table mart_species_city_suitability, as shown in the model above. It scores every crop in every city, ranks the crops inside each city, then learns from one table from the table.. The latest run used 1,886 rows, which equates to 46 cities multiplied by 41 crops.
