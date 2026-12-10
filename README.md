@@ -176,7 +176,6 @@ During the migration, several configuration issues were encountered, including d
   <br>
   
 #### Multi-User API Load Testing & Cost
-
 A load test was conducted to assess the capacity of the deployment. At 20 and 100 simulated users, the API recorded no failures, with 95% of responses taking less than 80 milliseconds. At 500 users, approximately 7% of requests failed because the database connection pool became exhausted. This led to the introduction of a 60-second cache for read-only responses, two API workers, an expanded connection pool, and a fast busy response when capacity is reached. 
 The deployment demonstrates that relatively modest cloud infrastructure on Upcloud can support the platform's data engineering, machine learning, API, Machine Learning and AI assistant services at a fair price of 3.36 Euros daily.
 
