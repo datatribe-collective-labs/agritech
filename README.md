@@ -181,7 +181,8 @@ The deployment demonstrates that relatively modest cloud infrastructure on Upclo
 
   <br>
   <br>
-#### Monitoring & Alerts
+  
+### Monitoring & Alerts
 Prometheus and Grafana run on the UpCloud server to show the platform's health up to the minute. Prometheus checks the server, the API and the AI assistant every 15 seconds and keeps the numbers for 15 days. Grafana reads those stored numbers and draws them as live charts. A separate alert script checks the same numbers every minute and emails the configured recipients if something goes wrong.
   <br>
 <div align="center">
