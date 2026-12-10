@@ -186,7 +186,7 @@ Prometheus and Grafana run on the UpCloud server to show the platform's health u
 <div align="center">
   <img src="https://github.com/datatribe-collective-labs/agritech/blob/main/images/grafana%20system.png?raw=true" />
   <br>
-   <sub><b>MLOPS Workflow</b></sub>
+   <sub><b>Monitoring & Alert Workflow</b></sub>
 </div>
   <br>
 Grafana reads those stored numbers and draws them as live charts. A separate alert script checks the same numbers every minute and emails the configured recipients if something goes wrong.
