@@ -119,7 +119,6 @@ If either requirement fails, then the new model is automatically rejected and re
 Also, as a statistical safeguard, if the 95% confidence interval for the performance improvement includes zero, the system issues a warning and does not automatically reject the model, but indicates that the observed improvement may be due to chance.
 The accepted model is published, and the system updates the crop suitability scores table and the explanations table.
 <br>
-<br>
 
 ### Application Migration & Deployment To UpCloud
 
