@@ -10,3 +10,188 @@
 System design (version 1): 
 
 The initial design was a left-to-right story covering plant, soil, water, weather, and NASA data sources. It also includes Airflow in the orchestration layer, which coordinates ingestion, scheduling, and movement of data into a PostgreSQL database. PostgreSQL provides the underlying data foundation for subsequent transformation and analytical workflows. dbt(data build tool) manages the transformation layer, where ingested data undergoes crop compatibility modelling, data quality checks, and feature engineering. The resulting datasets are organised into feature tables that provide the inputs for the machine-learning pipeline. The model evaluates crop suitability and potential relationships between plants, producing scores and associated insights to support planting decisions. The model outputs are exposed through an API layer, which acts as the communication interface between the machine-learning component and the UI (User Interface). Upcloud ultimately provides the infrastructure for delivering the platform to potential farmers in the field through the UI, where they could explore crop suitability assessments, understand the factors influencing model scores, and interact with the platform's governed conversational AI assistant for follow-through insights with accompanying explanations based on available data and model outputs.
+
+<div align="center">
+  <img src="https://github.com/datatribe-collective-labs/agritech/blob/main/images/data-pipeline.png?raw=true" />
+  <br>
+   <sub><b>Data Pipeline</b></sub>
+</div>
+  <br>
+  <br>
+<div align="center">
+  <img src="https://github.com/datatribe-collective-labs/agritech/blob/main/images/nasa-pipeliune.png?raw=true" />
+  <br>
+   <sub><b>Nasa Data Ingestion</b></sub>
+</div>
+  <br>
+  <br>
+
+### Data Model
+
+The model serves three kinds of readers from one lineage: 
+1.  a REST API that needs fast and simple lookups such as plant profiles and companion crops,
+2.  a machine-learning job that needs one flat, labelled table with a crop-by-city grain,
+3.  and analysts who need a clean star schema for routine data querying and planting intelligence
+
+<div align="center">
+  <img src="https://github.com/datatribe-collective-labs/agritech/blob/main/images/data_model.png?raw=true" />
+  <br>
+   <sub><b>Model Design</b></sub>
+</div>
+<br>
+The ingestion phase pulls from 5 public sources for information on plants, soil, water, and weather. NASA climate data covers a city's dominant climatic conditions over a 10-year period. This phase also collects information about the time of ingestion so any downstream
+row can be traced to the load that produced it. The model also incorporates the Type 2 snapshots, which add history tracking how a city's soil values changed over time.
+Two Airflow DAGs handle data loading, separated by how frequently the underlying data changes:
+
+1. **Planting Intelligence Pipeline:** Runs daily at 06:00. It fetches plant, soil, weather, and water data in parallel, then logs a summary. Each task retries twice, with a five-minute delay between attempts. Catchup is disabled to prevent a restart from triggering a flood of historical runs.
+
+2. **NASA Climate History Pipeline:** Runs every Sunday at 03:00. It refreshes ten years of NASA POWER climate history, with a two-hour execution timeout. Since historical climate data changes slowly, weekly updates are sufficient. This also ensures that the model retraining scheduled for 09:00 on Sundays uses a refreshed climate dataset that has completed several hours earlier.
+The warehouse is a classic STAR schema with one fact table and six dimensions.
+<br>
+The fact table has a grain of one row per plant, while the dimension tables define entities like locations, plant species, dates, soil condition, water condition, and weather condition. 
+The data mart which supports machine learning consists of 4 tables covering dominant annual features, seasonal features, planting features, and city suitability. It also supports the API with plant profiles as well as city companions derived from the haversine distance, which ranks cities per plant occurrence and keeps the nearest plant within 500 kilometers.
+The model makes use of a defensive approach via more than 80 generic tests across staging, intermediate, marts, warehouse, and seeds, and ensures that a failing test stops the build before bad data reaches the marts. The weekly model retrain begins with its own data
+health check for the right amount of cities, crops, no duplicates, and a fingerprint check that skips the run if nothing changed.
+  <br>
+  <br>
+  
+### MACHINE LEARNING: CROP SUITABILITY
+
+The machine learning model learns from the table mart_species_city_suitability, as shown in the model above. It scores every crop in every city, ranks the crops inside each city, then learns from one table from the table.. The latest run used 1,886 rows, which equates to 46 cities multiplied by 41 crops.
+Each row is labeled as 1 for each GBIF plant record which has a crop situated within 100 km of the city, and 0 for the others. Of these, 16.6% of rows are labelled as 1, signalling areas where a record was taken as represented in the source data. This ultimately shows that no record was taken for 0 labels.
+The following models were compared: RandomForestClassifier, LogisticRegression, KNeighborsClassifier and XGBClassifier. In all, RandomForestClassifier had the best accuracy at 64.8%, and couldn't handle missing values, but XGBClassifier became the preferred choice since it ticked all the boxes for handling missing values and explainability, even though it emerged as the second-best accurate model.
+
+
+  <div align="center">
+  <img src="https://github.com/datatribe-collective-labs/agritech/blob/main/images/ml%20system%20design.png?raw=true" />
+  <br>
+   <sub><b>Machine Learning Workflow</b></sub>
+</div>
+<br>
+The model uses a leave-one-out strategy by training on all other cities and never seeing the data from the city being tested. This approach is viewed as stricter than a
+random split, which would let the model learn a city's climate from its neighbouring rows
+and look better than it truly is. Here, the scores are dependent on two simple baselines:
+
+- **Popularity**: which measures how often the crop is recorded in other cities) and 
+- **trait fit**: representing the share of plain fit checks that the crop passes
+<br>
+<div align="center">
+  <img src="https://github.com/datatribe-collective-labs/agritech/blob/main/images/ml%20leave%20one%20out.png?raw=true" />
+  <br>
+   <sub><b>Model's Leave One Out Strategy</b></sub>
+</div>
+<br>
+
+### Model Explainability With SHAP (Shapely Adaptive Explanations)
+
+The system does not only produce crop suitability scores; it also provides explanations for why a crop receives a particular score using SHAP to identify how individual input features influence the model's prediction.
+Each feature contributes either positively or negatively to the final score as follows:
+Positive contribution: pushes the predicted score higher.
+Negative contribution: pulls the predicted score lower.
+Base value: represents the model's starting prediction before individual feature contributions are applied.
+Together, the base value and feature contributions explain the relevant model output to a potential farmer.
+
+### Important limitations of SHAP
+
+The use of SHAP as an explainability aid only highlights how the model arrived at a prediction. It does not establish the actual biological reasons why a crop grows well in a particular environment.
+
+### Retraining & Serving Model Through MLOPS (Machine Learning Operations)
+
+The system is designed to periodically update its machine learning model as new environmental and data become available. Model retraining is automated through Apache Airflow and takes place every Sunday at 09:00, in the aftermath of the daily data pipeline runs at 06:00. It allows the retraining process to use the latest available soil, climate and other relevant data already loaded into the database. Here, the system is automated to build the model’s input table to ensure that the training data reflects the latest available information; then it checks if the data meets the minimum requirements such as:
+
+- Sufficient numbers of cities and crops.
+- No duplicate city-crop combinations.
+- No mostly empty features.
+Both outcome classes are represented in the training labels.
+
+  <br>
+<div align="center">
+  <img src="https://github.com/datatribe-collective-labs/agritech/blob/main/images/mlops%20workflow.png?raw=true" />
+  <br>
+   <sub><b>MLOPS Workflow</b></sub>
+</div>
+  <br>
+Then, the system calculates a fingerprint of the training dataset and compares it with the fingerprint associated with the most recently deployed model. If the fingerprints match, then it means the data had not changed, so retraining is skipped instead of unnecessarily rebuilding the model to avoid waste. But if the data passes the validation test and had changed, the system trains and evaluates a new model, applying two performance requirements:
+
+- The new model must perform better than the strongest baseline.
+- Its AUC must not be more than 0.03 below the currently deployed model's Area Under the Curve.
+If either requirement fails, then the new model is automatically rejected and recorded, and the Airflow task is marked as failed, while the previously deployed model remains available.
+Also, as a statistical safeguard, if the 95% confidence interval for the performance improvement includes zero, the system issues a warning and does not automatically reject the model, but indicates that the observed improvement may be due to chance.
+The accepted model is published, and the system updates the crop suitability scores table and the explanations table.
+<br>
+<br>
+
+### Application Migration & Deployment To UpCloud
+
+Relate platform was initially developed and tested locally using Docker Compose, with Airflow, dbt, and PostgreSQL running in separate containers. As the project progressed, the infrastructure had to be migrated to UpCloud to provide a more reliable deployment environment.
+
+UpCloud was selected primarily for its EU data residency, predictable operating costs, and the flexibility to combine a managed database with a self-managed Linux server. The deployment was established in the Helsinki zone (FI-HEL2), using one cloud server (2 CPU, 8 GB RAM) and one managed PostgreSQL instance (2 CPU, 8 GB RAM, 10 GB storage).
+The migration began with provisioning the managed PostgreSQL database and cloud server, followed by configuring their private network connection. SSH access and database connectivity were verified before installing the project’s dependencies. Since the default Ubuntu image came with Python 3.14, which was incompatible with Airflow 2.9.1, Python 3.11 was installed separately.
+At this point, an architectural decision on the containerization, which comes with a trade-off but a manageable side-effect for the MVP, had to be made: Rather than retaining Docker on the server, the deployment adopted individual Python virtual environments for Airflow and dbt to reduce resource overhead given the limited budget and avoid dependency conflicts. Airflow was configured with its own metadata database for auditing, LocalExecutor for parallel task execution, and systemd services to ensure that applications restart after server reboots or failures.
+
+<br>
+<div align="center">
+  <img src="https://github.com/datatribe-collective-labs/agritech/blob/main/images/upcloud.png?raw=true" />
+  <br>
+   <sub><b>Upcloud Architecture</b></sub>
+</div>
+  <br>
+Given that the infrastructural setup had reached an optimal level, the data pipelines and dbt transformations were migrated. Thereafter, the database schemas and seed tables were established, the different data layers built and tested, and historical NASA climate data loaded. The subsequent layers, including API, Machine Learning Model, AI assistant, and monitoring services, were subsequently deployed on the same server.
+
+#### Challenges Encountered During Migration
+
+During the migration, several configuration issues were encountered, including delayed private network availability, outdated container paths, missing database tables, and connection settings that could allow jobs to fall back to a local database. These were addressed through configuration adjustments and improved deployment checks. The soil data pipeline also exceeded its original 30-minute timeout, taking approximately 35 minutes to process 55 cities. Its timeout was consequently increased to 90 minutes.
+
+<br>
+<div align="center">
+  <img src="https://github.com/datatribe-collective-labs/agritech/blob/main/images/challenges%20and%20cost.png?raw=true" />
+  <br>
+   <sub><b>Upcloud Architecture</b></sub>
+</div>
+  <br>
+  
+#### Multi-User API Load Testing & Cost
+A load test was conducted to assess the capacity of the deployment. At 20 and 100 simulated users, the API recorded no failures, with 95% of responses taking less than 80 milliseconds. At 500 users, approximately 7% of requests failed because the database connection pool became exhausted. This led to the introduction of a 60-second cache for read-only responses, two API workers, an expanded connection pool, and a fast busy response when capacity is reached. 
+The deployment demonstrates that relatively modest cloud infrastructure on Upcloud can support the platform's data engineering, machine learning, API, Machine Learning and AI assistant services at a fair price of 3.36 Euros daily.
+  <br>
+  
+### Monitoring & Alerts
+Prometheus and Grafana run on the UpCloud server to show the platform's health up to the minute. Prometheus checks the server, the API and the AI assistant every 15 seconds and keeps the numbers for 15 days. 
+  <br>
+<div align="center">
+  <img src="https://github.com/datatribe-collective-labs/agritech/blob/main/images/grafana%20system.png?raw=true" />
+  <br>
+   <sub><b>Monitoring & Alert Workflow</b></sub>
+</div>
+  <br>
+Grafana reads those stored numbers and draws them as live charts. A separate alert script checks the same numbers every minute and emails the configured recipients if something goes wrong.
+  <br>
+<div align="center">
+  <img src="https://github.com/datatribe-collective-labs/agritech/blob/main/images/grafana_dashboard.png?raw=true" />
+  <br>
+   <sub><b>GRAFANA DASHBOARD MONITORING</b></sub>
+</div>
+  <br>
+  <br>
+<div align="center">
+  <img src="https://github.com/datatribe-collective-labs/agritech/blob/main/images/grafana_server_monitoring.png?raw=true" />
+  <br>
+   <sub><b>GRAFANA SERVER MONITORING</b></sub>
+</div>
+  <br>
+  <br>
+<div align="center">
+  <img src="https://github.com/datatribe-collective-labs/agritech/blob/main/images/grafana_api_monitoring.png?raw=true" />
+  <br>
+   <sub><b>GRAFANA API REQUEST MONITORING</b></sub>
+</div>
+  <br>
+  <br>
+
+<div align="center">
+  <img src="https://github.com/datatribe-collective-labs/agritech/blob/main/images/grafana_ai_monitoring.png?raw=true" />
+  <br>
+   <sub><b>GRAFANA AI & HUMAN IN THE LOOP MONITORING</b></sub>
+</div>
+  <br>
+  <br>
