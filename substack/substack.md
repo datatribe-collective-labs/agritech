@@ -45,8 +45,8 @@ The initial design was a left-to-right story covering plant, soil, water, weathe
 ### Data Model
 
 The model serves three kinds of readers from one lineage: 
-1.  a REST API that needs fast and simple lookups such as plant profiles and companion crops,
-2.  a machine-learning job that needs one flat, labelled table with a crop-by-city grain,
+1.  a REST API that interacts with the front-end such as plant profiles and companion crops requests,
+2.  a machine-learning job that needs a flat, labelled table with a crop-by-city grain,
 3.  and analysts who need a clean star schema for routine data querying and planting intelligence
 
 <div align="center">
@@ -55,13 +55,16 @@ The model serves three kinds of readers from one lineage:
    <sub><b>Model Design</b></sub>
 </div>
 <br>
-The ingestion phase pulls from 5 public sources for information on plants, soil, water, and weather. NASA climate data covers a city's dominant climatic conditions over a 10-year period. This phase also collects information about the time of ingestion so any downstream
-row can be traced to the load that produced it. The model also incorporates the Type 2 snapshots, which add history tracking how a city's soil values changed over time.
+The ingestion phase pulls from 5 public data sources for information on plants, soil, water, and weather. NASA climate data covers a city's dominant climatic conditions over a 10-year period. This phase also collects information about the time of ingestion so any downstream
+row can be traced to the load that produced it. The model also incorporates the Type 2 snapshots, which adds history and tracks how a city's soil values changed over time.
 Two Airflow DAGs handle data loading, separated by how frequently the underlying data changes:
 
 1. **Planting Intelligence Pipeline:** Runs daily at 06:00. It fetches plant, soil, weather, and water data in parallel, then logs a summary. Each task retries twice, with a five-minute delay between attempts. Catchup is disabled to prevent a restart from triggering a flood of historical runs.
 
-2. **NASA Climate History Pipeline:** Runs every Sunday at 03:00. It refreshes ten years of NASA POWER climate history, with a two-hour execution timeout. Since historical climate data changes slowly, weekly updates are sufficient. This also ensures that the model retraining scheduled for 09:00 on Sundays uses a refreshed climate dataset that has completed several hours earlier.
+2. **NASA Climate History Pipeline:** Runs every Sunday at 03:00. It refreshes ten years of NASA POWER climate history, with a two-hour execution timeout. Since historical climate data changes slowly, weekly updates are sufficient. This also ensures that the model retraining scheduled for 09:00 on Sundays uses a refreshed climate dataset that had completed several hours earlier.
+
+### Data Warehouse & Data Mart
+
 The warehouse is a classic STAR schema with one fact table and six dimensions.
 <br>
 The fact table has a grain of one row per plant, while the dimension tables define entities like locations, plant species, dates, soil condition, water condition, and weather condition. 
@@ -73,8 +76,8 @@ health check for the right amount of cities, crops, no duplicates, and a fingerp
   
 ### MACHINE LEARNING: CROP SUITABILITY
 
-The machine learning model learns from the table mart_species_city_suitability, as shown in the model above. It scores every crop in every city, ranks the crops inside each city, then learns from one table from the table.. The latest run used 1,886 rows, which equates to 46 cities multiplied by 41 crops.
-Each row is labeled as 1 for each GBIF plant record which has a crop situated within 100 km of the city, and 0 for the others. Of these, 16.6% of rows are labelled as 1, signalling areas where a record was taken as represented in the source data. This ultimately shows that no record was taken for 0 labels.
+The machine learning model learns from the table mart_species_city_suitability, as shown in the model above. It scores every crop in every city, ranks the crops inside each city, then learns from the table. The latest run used 1,886 rows, which equates to 46 cities that met the distance reuirement multiplied by 41 total crops featured for the current phase.
+Each row is labeled as 1 for each GBIF plant record which has a crop situated within 100 km of the city, and 0 for the others. Of these, 16.6% of rows are labelled as 1, showing areas where a record was taken as represented in the source data.
 The following models were compared: RandomForestClassifier, LogisticRegression, KNeighborsClassifier and XGBClassifier. In all, RandomForestClassifier had the best accuracy at 64.8%, and couldn't handle missing values, but XGBClassifier became the preferred choice since it ticked all the boxes for handling missing values and explainability, even though it emerged as the second-best accurate model.
 
 
@@ -84,9 +87,7 @@ The following models were compared: RandomForestClassifier, LogisticRegression, 
    <sub><b>Machine Learning Workflow</b></sub>
 </div>
 <br>
-The model uses a leave-one-out strategy by training on all other cities and never seeing the data from the city being tested. This approach is viewed as stricter than a
-random split, which would let the model learn a city's climate from its neighbouring rows
-and look better than it truly is. Here, the scores are dependent on two simple baselines:
+The model uses a leave-one-out strategy by training on all other cities and never saw the data from the city being tested. This approach is viewed as stricter than a random split, which would let the model learn a city's climate from its neighbouring rows and look better than it truly is. Here, the scores are dependent on two simple baselines:
 
 - **Popularity**: which measures how often the crop is recorded in other cities) and 
 - **trait fit**: representing the share of plain fit checks that the crop passes
@@ -100,7 +101,7 @@ and look better than it truly is. Here, the scores are dependent on two simple b
 
 ### Model Explainability With SHAP (Shapely Adaptive Explanations)
 
-The system does not only produce crop suitability scores; it also provides explanations for why a crop receives a particular score using SHAP to identify how individual input features influence the model's prediction.
+The system does not only produce crop suitability scores; it also provides explanations for why a crop receives a particular score using SHAP, which identifies  how individual input features influence the model's prediction.
 Each feature contributes either positively or negatively to the final score as follows:
 Positive contribution: pushes the predicted score higher.
 Negative contribution: pulls the predicted score lower.
@@ -113,13 +114,12 @@ The use of SHAP as an explainability aid only highlights how the model arrived a
 
 ### Retraining & Serving Model Through MLOPS (Machine Learning Operations)
 
-The system is designed to periodically update its machine learning model as new environmental and data become available. Model retraining is automated through Apache Airflow and takes place every Sunday at 09:00, in the aftermath of the daily data pipeline runs at 06:00. It allows the retraining process to use the latest available soil, climate and other relevant data already loaded into the database. Here, the system is automated to build the model’s input table to ensure that the training data reflects the latest available information; then it checks if the data meets the minimum requirements such as:
+The system is designed to periodically update its machine learning model as new environmental data become available. Model retraining is automated through Apache Airflow and takes place every Sunday at 09:00, in the aftermath of the daily data pipeline runs at 06:00. It allows the retraining process to use the latest available soil, climate and other relevant data already loaded into the database. Here, the system is automated to build the model’s input table to ensure that the training data reflects the latest available information; then it checks if the data meets the minimum requirements such as:
 
 - Sufficient numbers of cities and crops.
 - No duplicate city-crop combinations.
 - No mostly empty features.
-Both outcome classes are represented in the training labels.
-
+- 
   <br>
 <div align="center">
   <img src="https://github.com/datatribe-collective-labs/agritech/blob/main/images/mlops%20workflow.png?raw=true" />
