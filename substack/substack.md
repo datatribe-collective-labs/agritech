@@ -6,6 +6,7 @@ Relate is a relational planting system technology, rooted in long-held land-base
 
 - Suitable plants for a given location and soil conditions
 - Plants that grow well together
+
 The platform tracks footprints of plants t0hat exercise mutual relationships with each other in terms of shared nutrient interdependence, pest repulsion, and shade provision for the soil.
 The platform makes it practical by:
 
