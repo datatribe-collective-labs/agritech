@@ -1,3 +1,18 @@
+### Relate: Regenerating Soil for the Future
+The problem: the soil we depend on to grow our food is running out.Every second, the world loses roughly four football fields of healthy soil. By 2050, an estimated 95% of Earth's land could be degraded (Save Soil / UNEP, 2024).
+The primary driver is decades of intensive monoculture farming, planting the same crop on the same land season after season. Each harvest takes nutrients out, and a single crop puts little back. Over the years, the soil loses the organic matter and the living diversity of microbes, fungi and worms that keep it productive. Commercial farmers then lean harder on synthetic fertilisers to maintain yields, which can be expensive and doesn't rebuild what was lost.
+Smallholder farmers with thin margins rarely send soil to a lab nor does an agronomist nearby choose what to plant  This is where Relate can work with farmers to provide relational planting information that is timely, relevant and localised.
+Relate is a relational planting system technology, rooted in long-held land-based knowledge that scientists have only recently begun to study through the Western popularization of permaculture. This relational knowledge coupled with today’s digital technologies combines generational experience-based evidence with research-based evidence and live data. We apply this experience and data to farmers to offer:
+
+- Suitable plants for a given location and soil conditions
+- Plants that grow well together
+The platform tracks footprints of plants t0hat exercise mutual relationships with each other in terms of shared nutrient interdependence, pest repulsion, and shade provision for the soil.
+The platform makes it practical by:
+
+- Collecting open data on plants, soil, climate,weather and water for as many cities of farming settlement, from public sources,
+- Scoring every crop in every city with a machine-learning model, and shows the reasons behind each score in human-readable language,
+- Letting a farmer ask follow-up questions to a governed AI assistant that only explains what the data and model already spelt-out,
+
 ### System Design
 <div align="center">
   <img src="https://github.com/datatribe-collective-labs/agritech/blob/main/images/sys-design.png?raw=true" />
