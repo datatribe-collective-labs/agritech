@@ -171,7 +171,7 @@ The deployment demonstrates that relatively modest cloud infrastructure on Upclo
   <br>
   
 ### Monitoring & Alerts
-Prometheus and Grafana run on the UpCloud server to show the platform's health up to the minute. Prometheus checks the server, the API and the AI assistant every 15 seconds and keeps the numbers for 15 days. 
+Prometheus and Grafana run on the UpCloud server to show the platform's health up to the minute. Prometheus checks the server, the API and the AI assistant every 15 seconds and keeps the numbers for 15 days to keep the server's main disk from filling up. 
   <br>
 <div align="center">
   <img src="https://github.com/datatribe-collective-labs/agritech/blob/main/images/grafana%20system.png?raw=true" />
