@@ -649,6 +649,13 @@ If either requirement fails, the new model is automatically rejected and recorde
 
 ---
 
+## Running on UpCloud and Keeping Watch
+What started as a local Docker Compose setup—using containers to package services together—moved to UpCloud in Helsinki (FI-HEL2) to support EU data residency and predictable costs on one cloud server (2 CPU, 8 GB RAM) and one managed PostgreSQL instance (2 CPU, 8 GB RAM, 10 GB storage) at roughly €3.36 per day. Rather than running Docker on the server, Airflow and dbt run in separate Python virtual environments managed by systemd (Linux's service manager), with Airflow using its own airflow_meta database and LocalExecutor so tools do not clash on a tight budget.
+
+Setting that up meant working through practical details: waiting for private network routing to settle, installing Python 3.11 alongside Ubuntu's Python 3.14 for Airflow 2.9.1 compatibility, fixing path, table, and fallback configurations, and raising the soil pipeline timeout from 30 to 90 minutes. Load testing showed zero failures and sub-80 ms responses for 95% of requests at 20 and 100 simulated users, then around 7% failures at 500 users when the database connection pool ran dry—prompting a 60-second read cache, two API workers, a larger connection pool, and fast busy responses under heavy load.
+
+To see how the system is holding up day to day, Prometheus scrapes metrics from the server (node_exporter), the API, and the assistant every 15 seconds on 127.0.0.1 (keeping 15 days of history), Grafana renders dashboards over an SSH tunnel, and a minute-by-minute alert script emails maintainers when something goes wrong.
+
 ## Moving to UpCloud: deployment
 
 The platform was first built and tested on a local setup, then moved to a hosted environment in Helsinki to make it more reliable. It runs on modest infrastructure at a cost of **€3.36 per day**.
