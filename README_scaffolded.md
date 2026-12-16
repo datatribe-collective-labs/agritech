@@ -12,7 +12,7 @@ This page is built in layers, so you can stop at whatever depth suits you. Nothi
 
 | Marker | Level | What you get |
 |---|---|---|
-| 🌱 **Level 1** | The idea | Plain language, no jargon. Always visible. |
+| 🌱 **Level 1** | The idea | Descriptive, no jargon. Always visible. |
 | 🌿 **Level 2** | How it fits together | Pictures, analogies and diagrams. A few tool names appear, each explained. |
 | 🌳 **Level 3** | Under the hood | Technical detail, numbers and settings. Folded inside click-to-open sections. |
 
@@ -37,7 +37,7 @@ This page is built in layers, so you can stop at whatever depth suits you. Nothi
 
 ## Values and governance
 
-🌱 **In plain words:** before the technology, there are agreements about how the project should behave: who carries financial risk, who controls the data, and why the platform is built for human-sized, local contexts rather than for extraction.
+🌱 Before the technology, there are agreements about how the project should behave: who carries financial risk, who controls the data, and why the platform is built for human-sized, local contexts rather than for extraction.
 
 This project operates from a place that couples localised market trade with human and ecological stewardship:
 
@@ -48,7 +48,7 @@ This project operates from a place that couples localised market trade with huma
 
 <br>
 
-In plain words: who gets to decide how data about people and land is stored, used and shared. You will see one practical sign of this later: the platform is hosted in the EU (Helsinki), chosen partly for *EU data residency*, meaning the data stays in EU jurisdiction. The full thinking is in the values document linked above.
+Who gets to decide how data about people and land is stored, used and shared. You will see one practical sign of this later: the platform is hosted in the EU (Helsinki), chosen partly for *EU data residency*, meaning the data stays in EU jurisdiction. The full thinking is in the values document linked above.
 
 </details>
 
@@ -119,7 +119,7 @@ flowchart LR
 
 **The same chain, as a kitchen.** Analogies are a memory aid, not a technical definition.
 
-| Stage | What it does, in plain words | Tool you'll see named | Think of it as... |
+| Stage | What it does | Tool you'll see named | Think of it as... |
 |---|---|---|---|
 | Sources | Public datasets on plants, soil, water, weather and NASA climate | Public APIs | The farms and markets the ingredients come from |
 | Scheduling | Runs each task at the right time and tries again if something fails | Apache Airflow | The kitchen timetable, and the person who keeps to it |
@@ -148,7 +148,7 @@ The original design was a left-to-right story. Open each step in turn.
 
 <br>
 
-**In plain words:** the platform collects public information about plants, soil, water and weather, plus long-run NASA climate data.
+The platform collects public information about plants, soil, water and weather, plus long-run NASA climate data.
 
 <details>
 <summary>🌳 Under the hood</summary>
@@ -176,7 +176,7 @@ Each load also records the time of ingestion, so any later row can be traced bac
 
 <br>
 
-**In plain words:** a scheduler runs the collecting tasks automatically, at set times, and moves the data into the database. Like a timetable that also retries if something goes wrong.
+A scheduler runs the collecting tasks automatically, at set times, and moves the data into the database. Like a timetable that also retries if something goes wrong.
 
 <details>
 <summary>🌳 Under the hood</summary>
@@ -194,7 +194,7 @@ Apache Airflow sits in the *orchestration layer*. It coordinates ingestion, sche
 
 <br>
 
-**In plain words:** everything collected goes into one organised database, which every later step reads from.
+Everything collected goes into one organised database, which every later step reads from.
 
 <details>
 <summary>🌳 Under the hood</summary>
@@ -212,7 +212,7 @@ PostgreSQL provides the underlying data foundation for the transformation and an
 
 <br>
 
-**In plain words:** raw data is messy. This step tidies it, checks it for problems, and works out the useful measurements the model will learn from.
+Raw data is messy. This step tidies it, checks it for problems, and works out the useful measurements the model will learn from.
 
 <details>
 <summary>🌳 Under the hood</summary>
@@ -230,7 +230,7 @@ dbt (data build tool) manages the transformation layer. Ingested data goes throu
 
 <br>
 
-**In plain words:** the cleaned data is arranged into ready-to-use tables, one per kind of question the model needs to answer.
+The cleaned data is arranged into ready-to-use tables, one per kind of question the model needs to answer.
 
 <details>
 <summary>🌳 Under the hood</summary>
@@ -248,7 +248,7 @@ The resulting datasets are organised into *feature tables*, which provide the in
 
 <br>
 
-**In plain words:** the model looks at what it has learned from past records and gives each crop a suitability score for each place, together with insights into why.
+The model looks at what it has learned from past records and gives each crop a suitability score for each place, together with insights into why.
 
 <details>
 <summary>🌳 Under the hood</summary>
@@ -266,7 +266,7 @@ The model evaluates crop suitability and potential relationships between plants,
 
 <br>
 
-**In plain words:** the model can't talk to a screen directly. A go-between takes the results and hands them over in a form the screen understands.
+The model can't talk to a screen directly. A go-between takes the results and hands them over in a form the screen understands.
 
 <details>
 <summary>🌳 Under the hood</summary>
@@ -284,7 +284,7 @@ The model outputs are exposed through an API layer, which acts as the communicat
 
 <br>
 
-**In plain words:** farmers can explore crop suitability assessments, see which factors shaped a score, and ask follow-up questions of a chat assistant. Its answers come with explanations based on available data and model outputs.
+Farmers can explore crop suitability assessments, see which factors shaped a score, and ask follow-up questions of a chat assistant. Its answers come with explanations based on available data and model outputs.
 
 <details>
 <summary>🌳 Under the hood</summary>
@@ -366,7 +366,7 @@ All three are built from one lineage: every table can be traced back to the load
 
 **From raw to ready: four layers.** dbt runs these four layers, with tests at each step.
 
-| Layer | In the diagram | In plain words |
+| Layer | In the diagram | Description |
 |---|---|---|
 | 1 Staging | Copy and rename | A first tidy copy of the raw data |
 | 2 Intermediate | Clean and join | Cleaning it and bringing the sources together |
@@ -422,7 +422,7 @@ All three are built from one lineage: every table can be traced back to the load
 
 The ingestion phase pulls from 5 public sources for information on plants, soil, water, and weather (listed in [Step 1](#follow-the-data-system-design)). Airflow loads each one into PostgreSQL as raw tables. NASA climate data covers a city's main climatic conditions over a 10-year period. This phase also records the time of ingestion, so any downstream row can be traced to the load that produced it.
 
-The model also incorporates **Type 2 snapshots**. In plain words: instead of overwriting an old value, a new dated record is added, so there is a history of how a city's soil values changed over time.
+The model also incorporates **Type 2 snapshots**. Instead of overwriting an old value, a new dated record is added, so there is a history of how a city's soil values changed over time.
 
 </details>
 
@@ -569,7 +569,7 @@ The weekly model retrain begins with its own data health check for the right num
 
 RandomForestClassifier had the best accuracy, at **64.8%**, but couldn't handle missing values. XGBClassifier became the preferred choice since it ticked all the boxes for handling missing values and explainability, even though it emerged as the second-best accurate model.
 
-In plain words: the project needed a model that copes with gaps in the data and can explain its scores, not only one that scores slightly higher on a single measure.
+The project needed a model that copes with gaps in the data and can justify its scores, not only one that scores slightly higher on a single measure.
 
 </details>
 
@@ -633,7 +633,7 @@ A **baseline** is a simple benchmark the model has to beat. The model's scores a
 
 ---
 
-## Explaining the scores with SHAP
+## Describing the scores with SHAP
 
 🌱 **Level 1:** the system does not only produce crop suitability scores. It also shows *why* a crop received a particular score.
 
@@ -1056,14 +1056,12 @@ About 7% of requests failed because the database connection pool became exhauste
 
 ## Glossary
 
-Alphabetical. Plain words first.
-
 <details open>
 <summary><b>Open or close the glossary</b></summary>
 
 <br>
 
-| Term | In plain words |
+| Term | Description |
 |---|---|
 | **Accuracy** | The share of predictions that were correct. |
 | **AI assistant (governed)** | A chat helper that works within rules set by the project, and bases its answers on available data and model outputs. |
