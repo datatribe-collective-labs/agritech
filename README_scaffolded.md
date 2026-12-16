@@ -256,7 +256,7 @@ UpCloud provides the infrastructure that delivers the platform to potential farm
 </details>
 
 <details>
-<summary>🌿 <b>See the original system design diagram</b></summary>
+<summary>🖼️ <b>See the original system design diagram</b></summary>
 
 <br>
 
@@ -270,7 +270,7 @@ UpCloud provides the infrastructure that delivers the platform to potential farm
 **What you're looking at:** the *initial* design, read left to right. Data sources (weather, plants, soil) flow into a box labelled Docker containerisation. Inside it, Airflow organises the flow, PostgreSQL stores the data, and dbt transforms and checks it. Feature tables feed the plant compatibility model, which is served through an API, hosted on UpCloud, and reached through the user interface. A loop labelled ML deployment and monitoring sits underneath.
 
 > [!NOTE]
-> **Two things to know when reading it.** Docker appears here because the platform was first built locally with Docker Compose. The UpCloud server later dropped it (see [Moving to UpCloud](#moving-to-upcloud)). And this diagram groups the sources as weather, plants and soil. The five named public sources are in [Step 1](#follow-the-data-system-design) and in the [data model diagram](#the-data-model).
+> **Two things to know when reading it.** Docker appears here because the platform was first built locally with Docker Compose. The UpCloud server later dropped it (see [Moving to UpCloud](#moving-to-upcloud)). And this diagram groups the sources as weather, plants and soil. The five named public sources are in [Step 1](#follow-the-data-system-design) and in the [🖼️ data model diagram](#the-data-model).
 
 **Compare it with your sketch** from the *Try it* box above. What did you put in the middle that the diagram has, or doesn't?
 
@@ -322,7 +322,7 @@ All three are built from one lineage: every table can be traced back to the load
 | 4 Warehouse | The star schema for analysts | Organised for people who ask their own questions |
 
 <details>
-<summary>🌿 <b>Open the data model diagram</b></summary>
+<summary>🖼️ <b>Open the data model diagram</b></summary>
 
 <br>
 
@@ -499,7 +499,7 @@ The project needed a model that copes with gaps in the data and can justify its 
 </details>
 
 <details>
-<summary>🌿 <b>Open the machine learning workflow diagram</b></summary>
+<summary>🖼️ <b>Open the machine learning workflow diagram</b></summary>
 
 <br>
 
@@ -531,7 +531,7 @@ A **baseline** is a simple benchmark the model has to beat. The model's scores a
 </details>
 
 <details>
-<summary>🌿 <b>Open the leave-one-out diagram</b></summary>
+<summary>🖼️ <b>Open the leave-one-out diagram</b></summary>
 
 <br>
 
@@ -631,7 +631,7 @@ If either requirement fails, the new model is automatically rejected and recorde
 </details>
 
 <details>
-<summary>🌿 <b>Open the MLOps workflow diagram</b></summary>
+<summary>🖼️ <b>Open the MLOps workflow diagram</b></summary>
 
 <br>
 
@@ -697,7 +697,7 @@ Airflow was configured with:
 </details>
 
 <details>
-<summary>🌿 <b>Open the UpCloud architecture diagram</b></summary>
+<summary>🖼️ <b>Open the UpCloud architecture diagram</b></summary>
 
 <br>
 
@@ -806,7 +806,7 @@ The monitoring diagram adds some detail. Everything listens only on the server's
 </details>
 
 <details>
-<summary>🌿 <b>Open the monitoring diagrams and dashboards</b></summary>
+<summary>🖼️ <b>Open the monitoring diagrams and dashboards</b></summary>
 
 <br>
 
