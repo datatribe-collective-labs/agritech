@@ -12,15 +12,13 @@ RELATE is a relational planting and agroforestry project that helps people think
 
 Soil is lost every second to erosion and degradation, driven heavily by decades of growing the same crop on the same ground season after season until organic matter and living diversity wear thin. Relational planting looks at the living web instead: how plants share light, moisture, nutrients, roots, and space, and how keeping living cover over the ground stops bare soil from being left exposed. In the interface, people work with local, everyday plant names (plantName) while scientific species names (species) stay tucked underneath as reference keys for matching records and catalogues.
 
-Because this work is rooted in real land and real people, we treat money as a practical survival need rather than asking contributors to martyr themselves or chase extractive growth and venture-capital hype. We value fair local trade and ecological stewardship, while protecting data sovereignty—keeping community and Indigenous crop knowledge under the control of the people who tend it, and holding onto local nuance rather than flattening everything into generic code. Features and architecture choices are judged by care and impact on real stewards, not by developer convenience or flashy tech experiments.
-
-On the business side, RELATE is planned around a co-op or social enterprise structure (Ltd/Oy) in Tampere or Helsinki after MVP validation, owned by the founding team with DataTribe acting as a development partner rather than an owner. The goal is to keep the app free and open for growers—starting with outdoor crops and relational planting groups informed by sources like IDEP and grower stories, and deliberately leaving rigid planting schedulers out of scope—while sustaining the work through pilot sums, joint funding applications, grants, or research data licenses and pilot fees rather than a paid SaaS subscription. Early pilots target South Korea, Kenya, and Finland (with early outreach including a coconut and orange farm in Ghana), running on a lean setup while bringing in agroecology and social-impact collaborators and keeping overhead low with open data and lightweight cloud infrastructure.
-
 ---
 
 ## Values and governance
 
 🌱 Before the technology, there are agreements about how the project should behave: who carries financial risk, who controls the data, and why the platform is built for human-sized, local contexts rather than for extraction.
+
+Because this work is rooted in real land and real people, we treat money as a practical survival need rather than asking contributors to martyr themselves or chase extractive growth and venture-capital hype. We value fair local trade and ecological stewardship, while protecting data sovereignty—keeping community and Indigenous crop knowledge under the control of the people who tend it, and holding onto local nuance rather than flattening everything into generic code. Features and architecture choices are judged by care and impact on real stewards, not by developer convenience or flashy tech experiments.
 
 This project operates from a place that couples localised market trade with human and ecological stewardship:
 
@@ -36,6 +34,8 @@ Who gets to decide how data about people and land is stored, used and shared. Yo
 </details>
 
 ## Business plan
+
+On the business side, RELATE is planned around a co-op or social enterprise structure (Ltd/Oy) in Tampere or Helsinki after MVP validation, owned by the founding team with DataTribe acting as a development partner rather than an owner. The goal is to keep the app free and open for growers—starting with outdoor crops and relational planting groups informed by sources like IDEP and grower stories, and deliberately leaving rigid planting schedulers out of scope—while sustaining the work through pilot sums, joint funding applications, grants, or research data licenses and pilot fees rather than a paid SaaS subscription. Early pilots target South Korea, Kenya, and Finland (with early outreach including a coconut and orange farm in Ghana), running on a lean setup while bringing in agroecology and social-impact collaborators and keeping overhead low with open data and lightweight cloud infrastructure.
 
 * **[BUSINESS PLAN](./docs/business_plan.md)**
 
