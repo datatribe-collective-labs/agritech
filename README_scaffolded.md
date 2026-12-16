@@ -9,7 +9,7 @@
 | Marker | Level | What you get |
 |---|---|---|
 | 🌱 **Level 1** | The idea | Descriptive, no jargon. Always visible. |
-| 🌿 **Level 2** | How it fits together | Pictures, analogies and diagrams. A few tool names appear, each explained. |
+| 🌿 **Level 2** | How it fits together | Pictures, analogies and diagrams. A few tool names appear, each described. |
 | 🌳 **Level 3** | Under the hood | Technical detail, numbers and settings. Folded inside click-to-open sections. |
 
 **Choose your path**
