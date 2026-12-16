@@ -270,7 +270,7 @@ UpCloud provides the infrastructure that delivers the platform to potential farm
 **What you're looking at:** the *initial* design, read left to right. Data sources (weather, plants, soil) flow into a box labelled Docker containerisation. Inside it, Airflow organises the flow, PostgreSQL stores the data, and dbt transforms and checks it. Feature tables feed the plant compatibility model, which is served through an API, hosted on UpCloud, and reached through the user interface. A loop labelled ML deployment and monitoring sits underneath.
 
 > [!NOTE]
-> **Two things to know when reading it.** Docker appears here because the platform was first built locally with Docker Compose. The UpCloud server later dropped it (see [Moving to UpCloud](#moving-to-upcloud-deployment)). And this diagram groups the sources as weather, plants and soil. The five named public sources are in [Step 1](#follow-the-data-system-design) and in the [data model diagram](#the-data-model).
+> **Two things to know when reading it.** Docker appears here because the platform was first built locally with Docker Compose. The UpCloud server later dropped it (see [Moving to UpCloud](#moving-to-upcloud)). And this diagram groups the sources as weather, plants and soil. The five named public sources are in [Step 1](#follow-the-data-system-design) and in the [data model diagram](#the-data-model).
 
 **Compare it with your sketch** from the *Try it* box above. What did you put in the middle that the diagram has, or doesn't?
 
@@ -573,7 +573,6 @@ SHAP stands for **SHapley Additive exPlanations**. It identifies how individual 
 
 </details>
 
-[!IMPORTANT]
 **An important limitation of SHAP.** SHAP only highlights *how the model arrived at a prediction*. It does not establish the actual biological reasons why a crop grows well in a particular environment. A reason shown by SHAP is a pattern in the data, not a proven cause in the soil.
 
 ---
@@ -656,7 +655,7 @@ Setting that up meant working through practical details: waiting for private net
 
 To see how the system is holding up day to day, Prometheus scrapes metrics from the server (node_exporter), the API, and the assistant every 15 seconds on 127.0.0.1 (keeping 15 days of history), Grafana renders dashboards over an SSH tunnel, and a minute-by-minute alert script emails maintainers when something goes wrong.
 
-## Moving to UpCloud: deployment
+## Moving to UpCloud
 
 The platform was first built and tested on a local setup, then moved to a hosted environment in Helsinki to make it more reliable. It runs on modest infrastructure at a cost of **€3.36 per day**.
 
