@@ -112,8 +112,6 @@ flowchart LR
 
 ```
 
-**The same chain, as a kitchen.** Analogies are a memory aid, not a technical definition.
-
 | Stage | What it does | Tool you'll see named | Think of it as... |
 |---|---|---|---|
 | Sources | Public datasets on plants, soil, water, weather and NASA climate | Public APIs | The farms and markets the ingredients come from |
