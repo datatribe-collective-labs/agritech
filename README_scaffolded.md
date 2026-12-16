@@ -1,25 +1,20 @@
 # RELATE | Relational Planting Technologies
 
+*A data and AI platform that helps farmers choose which plants to grow *together*. It gathers public information on plants, soil, weather and water, scores how suitable crops are for a place, and shows the reasons behind each score.*
+
 [![CI](https://github.com/datatribe-collective-labs/agritech/actions/workflows/ci.yml/badge.svg)](https://github.com/datatribe-collective-labs/agritech/actions/workflows/ci.yml)
 
-**RELATE in one sentence:** a data and AI platform that helps farmers choose which plants to grow *together*. It gathers public information on plants, soil, weather and water, scores how suitable crops are for a place, and shows the reasons behind each score.
+RELATE is a relational planting and agroforestry project that helps people think about which plants belong together in a given place and how to keep soil covered as crops come and go. Instead of treating land like a factory floor with rigid schedules, top-down maps, or single-crop monocultures, it brings together public ecological data, plant relationships, and local land context to support human-scale decisions in the garden, field, or seed shop.
 
 ---
 
-| Marker | Level | What you get |
-|---|---|---|
-| 🌱 **Level 1** | The idea | Descriptive, no jargon. Always visible. |
-| 🌿 **Level 2** | How it fits together | Pictures, analogies and diagrams. A few tool names appear, each described. |
-| 🌳 **Level 3** | Under the hood | Technical detail, numbers and settings. Folded inside click-to-open sections. |
+## Why This Exists and How We Work
 
-**Choose your path**
+Soil is lost every second to erosion and degradation, driven heavily by decades of growing the same crop on the same ground season after season until organic matter and living diversity wear thin. Relational planting looks at the living web instead: how plants share light, moisture, nutrients, roots, and space, and how keeping living cover over the ground stops bare soil from being left exposed. In the interface, people work with local, everyday plant names (plantName) while scientific species names (species) stay tucked underneath as reference keys for matching records and catalogues.
 
-| If you are... | Start here, then go as deep as you like |
-|---|---|
-| A gardener, farmer or somebody who eats food | [The idea in one minute](#the-idea-in-one-minute) → [The platform at a glance](#the-platform-at-a-glance) → [Check your understanding](#check-your-understanding) |
-| A designer or researcher | [Follow the data](#follow-the-data-system-design) → [The data model](#the-data-model) → [Explaining the scores with SHAP](#explaining-the-scores-with-shap) |
-| A developer or data person | Open the 🌳 sections everywhere, then [Retraining and serving the model](#retraining-and-serving-the-model) and [Moving to UpCloud](#moving-to-upcloud-deployment) |
-| A funder or partner | [Values and governance](#values-and-governance) → [Business plan](#business-plan) → the cost and load test in [Moving to UpCloud](#moving-to-upcloud-deployment) |
+Because this work is rooted in real land and real people, we treat money as a practical survival need rather than asking contributors to martyr themselves or chase extractive growth and venture-capital hype. We value fair local trade and ecological stewardship, while protecting data sovereignty—keeping community and Indigenous crop knowledge under the control of the people who tend it, and holding onto local nuance rather than flattening everything into generic code. Features and architecture choices are judged by care and impact on real stewards, not by developer convenience or flashy tech experiments.
+
+On the business side, RELATE is planned around a co-op or social enterprise structure (Ltd/Oy) in Tampere or Helsinki after MVP validation, owned by the founding team with DataTribe acting as a development partner rather than an owner. The goal is to keep the app free and open for growers—starting with outdoor crops and relational planting groups informed by sources like IDEP and grower stories, and deliberately leaving rigid planting schedulers out of scope—while sustaining the work through pilot sums, joint funding applications, grants, or research data licenses and pilot fees rather than a paid SaaS subscription. Early pilots target South Korea, Kenya, and Finland (with early outreach including a coconut and orange farm in Ghana), running on a lean setup while bringing in agroecology and social-impact collaborators and keeping overhead low with open data and lightweight cloud infrastructure.
 
 ---
 
@@ -88,11 +83,15 @@ You may also hear it called **companion planting** or **mixed planting** (growin
 
 ---
 
-## The platform at a glance
+## How the Data Moves and Shapes Decisions
 
-🌿 **Level 2**
+The system begins by pulling public information from five sources: GBIF for plant occurrence records, ISRIC WoSIS for soil properties, NASA POWER for ten years of climate history, Open-Meteo for water balance, and OpenWeatherMap for current weather. Apache Airflow—a workflow scheduler that runs automated tasks in sequence, retries failures, and tracks execution—coordinates two main routines. One runs daily at 06:00 (planting_intelligence_pipeline) to fetch plant, soil, weather, and water data in parallel with catchup disabled so restarts do not trigger a backlog of old runs; the other runs every Sunday at 03:00 (planting_nasa_historical) to refresh ten years of NASA climate history ahead of weekly model retraining.
 
-The platform is a chain. Information enters on the left, is prepared and learned from in the middle, and reaches a farmer's screen on the right.
+Once those pulls land in PostgreSQL—a relational database that stores the project's tables—dbt (data build tool) takes over inside the database. dbt moves the data through staging, intermediate, marts, and a star-schema warehouse while running more than eighty data tests so bad records halt the build before reaching downstream tables. Type 2 snapshots preserve historical changes over time rather than overwriting older values, letting the same underlying lineage serve fast lookup tables for the API, a crop-by-city suitability table (mart_species_city_suitability, with 46 cities by 41 crops equalling 1,886 rows in the latest run) for machine learning, and a star schema (fact_planting_observations surrounded by six dimension tables) for analytical queries.
+
+From that suitability table, a machine learning model—specifically XGBClassifier, chosen because it handles missing values and pairs with explainability tools—scores crops across cities using a leave-one-city-out evaluation. Holding out an entire city during training prevents nearby rows from leaking local climate patterns and tests the model against simpler popularity and trait-fit baselines. A 0 label simply means no record appeared within 100 km in the source data, not that a plant cannot grow there, and SHAP (SHapley Additive exPlanations) shows how individual features pushed a score up or down from a base value—highlighting mathematical patterns in the data rather than proving biological cause in the soil.
+
+*The platform is a chain. Information enters on the left, is prepared and learned from in the middle, and reaches a farmer's screen on the right.*
 
 ```mermaid
 flowchart LR
@@ -104,29 +103,11 @@ flowchart LR
   F --> G["API"]
   G --> H["Screen for farmers plus chat assistant"]
 
-
-
-
 ```
-
-| Stage | What it does | Tool you'll see named | Think of it as... |
-|---|---|---|---|
-| Sources | Public datasets on plants, soil, water, weather and NASA climate | Public APIs | The farms and markets the ingredients come from |
-| Scheduling | Runs each task at the right time and tries again if something fails | Apache Airflow | The kitchen timetable, and the person who keeps to it |
-| Storage | Keeps all collected data in organised tables | PostgreSQL | The pantry |
-| Preparing | Cleans, checks and reshapes raw data | dbt | The prep station |
-| Learning | Finds patterns in past records and scores crop suitability | Machine learning (XGBoost) | A cook who has seen many past meals |
-| Explaining | Shows which inputs pushed a score up or down | SHAP | The cook explaining why the dish works |
-| Serving | Passes results to the screen | API | The serving hatch |
-| The screen | What a farmer sees and chats with | User interface, AI assistant | The table and the menu |
-| Housing | The computers everything runs on, in Helsinki | UpCloud | The building and its utilities |
-| Watching | Live dashboards and email alerts | Prometheus, Grafana | The gauges and the smoke alarm |
 
 ---
 
 ## Follow the data: system design
-
-🌿 **Level 2**
 
 <details>
 <summary><b>Step 1 · Gather the data</b> — where the information comes from</summary>
