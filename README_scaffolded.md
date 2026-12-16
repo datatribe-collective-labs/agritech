@@ -300,9 +300,7 @@ Everything from Airflow onward sits inside the box labelled Docker containerisat
 
 ## The data model
 
-🌱 **Level 1:** the same information is needed in three different shapes, the way one harvest might be prepared differently for a market stall, a kitchen and an archive. The data model is how that is done *without* losing track of where anything came from.
-
-🌿 **Level 2**
+The same information is needed in three different shapes, the way one harvest might be prepared differently for a market stall, a kitchen and an archive. The data model is how that is done *without* losing track of where anything came from.
 
 | Who uses the data | What they need | How it is shaped for them |
 |---|---|---|
@@ -477,11 +475,11 @@ The weekly model retrain begins with its own data health check for the right num
 
 ## Machine learning: crop suitability
 
-🌱 **Level 1:** the model learns from past plant records. It scores every crop in every city, then ranks the crops inside each city.
+The model learns from past plant records. It scores every crop in every city, then ranks the crops inside each city.
 
 **A label of `0` means *no record was found*. It does **not** mean the crop can't grow there. The model learns where records exist, which is not the same as where something could thrive.**
 
-🌿 **Level 2: how it learns, in five steps**
+**How it learns, in five steps**
 
 1. **Build one table.** One row for every crop in every city. The latest run used **1,886 rows**, which equates to **46 cities multiplied by 41 crops**.
 2. **Label each row.** A row gets a `1` when a **GBIF** plant record (a public biodiversity record) shows the crop within **100 km** of the city, and a `0` otherwise. About **16.6%** of rows are labelled 1, signalling areas where a record was taken as represented in the source data.
@@ -516,7 +514,7 @@ The project needed a model that copes with gaps in the data and can justify its 
 
 ### Testing fairly: leave one city out
 
-🌿 **Level 2:** imagine learning about every city except one, then being asked to predict that one. That is the idea. The model trains on all other cities and never sees the data from the city being tested.
+Imagine learning about every city except one, then being asked to predict that one. That is the idea. The model trains on all other cities and never sees the data from the city being tested.
 
 <details>
 <summary>🌳 <b>Why this is stricter, and what "baseline" means</b></summary>
@@ -554,9 +552,9 @@ Exactly **once** each. Every city gets a turn as the one the model has never see
 
 ## Describing the scores with SHAP
 
-🌱 **Level 1:** the system does not only produce crop suitability scores. It also shows *why* a crop received a particular score.
+The system does not only produce crop suitability scores. It also shows *why* a crop received a particular score.
 
-🌿 **Level 2:** picture a tug of war. The score starts at a baseline, then each input tugs it up or down.
+Picture a tug of war. The score starts at a baseline, then each input tugs it up or down.
 
 | Piece | What it means |
 |---|---|
@@ -575,8 +573,8 @@ SHAP stands for **SHapley Additive exPlanations**. It identifies how individual 
 
 </details>
 
-> [!IMPORTANT]
-> **An important limitation of SHAP.** SHAP only highlights *how the model arrived at a prediction*. It does not establish the actual biological reasons why a crop grows well in a particular environment. A reason shown by SHAP is a pattern in the data, not a proven cause in the soil.
+[!IMPORTANT]
+**An important limitation of SHAP.** SHAP only highlights *how the model arrived at a prediction*. It does not establish the actual biological reasons why a crop grows well in a particular environment. A reason shown by SHAP is a pattern in the data, not a proven cause in the soil.
 
 ---
 
@@ -653,9 +651,7 @@ If either requirement fails, the new model is automatically rejected and recorde
 
 ## Moving to UpCloud: deployment
 
-🌱 **Level 1:** the platform was first built and tested on a local setup, then moved to a hosted environment in Helsinki to make it more reliable. It runs on modest infrastructure at a cost of **€3.36 per day**.
-
-🌿 **Level 2**
+The platform was first built and tested on a local setup, then moved to a hosted environment in Helsinki to make it more reliable. It runs on modest infrastructure at a cost of **€3.36 per day**.
 
 | | Where it started | Where it runs now |
 |---|---|---|
@@ -714,7 +710,7 @@ Airflow was configured with:
 
 ### What went wrong, and what was changed
 
-🌿 **Level 2:** moving house turns up problems. These were found and fixed.
+Moving house turns up problems. These were found and fixed.
 
 <details>
 <summary>🌳 <b>The migration challenges</b></summary>
@@ -755,7 +751,7 @@ The **private route to the database**. The connection simply wasn't ready straig
 
 ### Can it handle many people at once? Load testing and cost
 
-🌿 **Level 2:** a load test simulates many people using the platform at the same moment, to find where it starts to struggle.
+A load test simulates many people using the platform at the same moment, to find where it starts to struggle.
 
 | Simulated users | What happened |
 |---|---|
@@ -783,9 +779,8 @@ The deployment demonstrates that relatively modest cloud infrastructure on UpClo
 
 ## Monitoring and alerts
 
-🌱 **Level 1:** live dashboards show whether the platform is healthy, and an alert is emailed if something goes wrong.
-
-🌿 **Level 2:** three tools, three jobs.
+Live dashboards show whether the platform is healthy, and an alert is emailed if something goes wrong.
+Three tools, three jobs.
 
 | Tool | Job | Think of it as... |
 |---|---|---|
@@ -935,11 +930,6 @@ About 7% of requests failed because the database connection pool became exhauste
 
 ## Glossary
 
-<details open>
-<summary><b>Open or close the glossary</b></summary>
-
-<br>
-
 | Term | Description |
 |---|---|
 | **Accuracy** | The share of predictions that were correct. |
@@ -1010,9 +1000,5 @@ About 7% of requests failed because the database connection pool became exhauste
 | **UI (user interface)** | The screen a person uses. |
 | **Virtual environment** | A separate, self-contained set of Python tools for one application, so different applications don't clash. |
 | **XGBoost and the other three methods** | Four different "learning recipes" for predicting yes or no. XGBoost builds many small decision trees, each correcting the last. RandomForest has many trees vote. LogisticRegression weighs each input in a simple formula. KNeighbors looks at the most similar past examples. |
-
-</details>
-
----
 
 [Back to top](#relate--relational-planting-technologies)
