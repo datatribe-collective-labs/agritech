@@ -22,10 +22,7 @@
 | A funder or partner | [Values and governance](#values-and-governance) → [Business plan](#business-plan) → the cost and load test in [Moving to UpCloud](#moving-to-upcloud-deployment) |
 
 > [!TIP]
-> **Stuck on a word?** Every technical term is explained in the [Glossary](#glossary) at the end. You don't need to memorise tool names. What each one *does* matters more than what it's called.
-
-> [!NOTE]
-> **Learn by doing:** look for **Try it** and **Pause and predict** boxes. They ask you to sketch, guess or click before you read the answer.
+> **Stuck on a word?** Jargon and tool names are described in the [Glossary](#glossary) at the end. You don't need to memorise tool names. What each one *does* matters more than what it's called.
 
 ---
 
