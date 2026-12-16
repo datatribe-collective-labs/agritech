@@ -21,9 +21,6 @@
 | A developer or data person | Open the 🌳 sections everywhere, then [Retraining and serving the model](#retraining-and-serving-the-model) and [Moving to UpCloud](#moving-to-upcloud-deployment) |
 | A funder or partner | [Values and governance](#values-and-governance) → [Business plan](#business-plan) → the cost and load test in [Moving to UpCloud](#moving-to-upcloud-deployment) |
 
-> [!TIP]
-> **Stuck on a word?** Jargon and tool names are described in the [Glossary](#glossary) at the end. You don't need to memorise tool names. What each one *does* matters more than what it's called.
-
 ---
 
 ## Values and governance
@@ -130,11 +127,6 @@ flowchart LR
 ## Follow the data: system design
 
 🌿 **Level 2**
-
-> [!TIP]
-> **Try it, before you open anything.** Take a piece of paper and draw a left-to-right line. On the far left write *"a satellite and weather station record the climate"*. On the far right write *"a farmer sees a score and the reasons for it"*. Now sketch the boxes you think need to sit in between. Then open the eight steps below and compare. Where did your sketch differ? That gap is where the learning is.
-
-The original design was a left-to-right story. Open each step in turn.
 
 <details>
 <summary><b>Step 1 · Gather the data</b> — where the information comes from</summary>
@@ -347,9 +339,6 @@ Everything from Airflow onward sits inside the box labelled Docker containerisat
 
 All three are built from one lineage: every table can be traced back to the load that produced it.
 
-> [!TIP]
-> **Pause and predict.** The *grain* of a table is what one row stands for. If the machine-learning table has a crop-by-city grain, and the latest run covered 46 cities and 41 crops, how many rows would it have?
->
 > <details>
 > <summary>Check your answer</summary>
 >
@@ -380,8 +369,6 @@ All three are built from one lineage: every table can be traced back to the load
 
 **What you're looking at:** a top-to-bottom map from raw data to the three kinds of reader. Five public sources are loaded by Airflow into PostgreSQL as raw tables. dbt builds the four layers. From the marts layer come the tables for the API and the table the model learns from. The warehouse is the star schema, with one fact table in the middle and six dimension tables around it, and analysts use it at the bottom.
 
-> [!TIP]
-> **Try it.** Find the numbers **500** and **100** in the diagram. One is how far a plant sighting can be from a city and still be linked to it (500 km). The other is how close a record must be to label a crop-and-city row as 1 (100 km). Which is which?
 >
 > <details>
 > <summary>Check your answer</summary>
@@ -449,9 +436,6 @@ A **DAG** is a workflow: a set of tasks with a fixed order that never loops back
 
 **What you're looking at:** Airflow's home screen, listing the platform's two DAGs. For each you can see the owner (`planting_team`), its tags, the schedule, when it last ran and when it is next due. The coloured circles count runs by status: dark green for succeeded, light green for running, red for failed. The blue banner at the top confirms the NASA DAG was triggered by hand.
 
-> [!TIP]
-> **Try it.** In the Schedule column, find `0 6 * * *` and `0 3 * * 0`. Which DAG runs every day, and which only on Sundays?
->
 > <details>
 > <summary>Check your answer</summary>
 >
@@ -468,9 +452,6 @@ A **DAG** is a workflow: a set of tasks with a fixed order that never loops back
 
 **What you're looking at:** the daily pipeline for the 9 August run. On the right (the *graph view*), a `start` task fans out into four fetch tasks (`fetch_weather`, `fetch_plants`, `fetch_soil`, `fetch_water`) that run side by side, then all join at `log_summary`. On the left (the *grid view*), each column is one run and each row is one task. Green means succeeded and red means failed. One unusually tall bar marks a single run that took far longer than the others.
 
-> [!TIP]
-> **Try it.** In the graph, trace the lines out from `start`. How many tasks run at the same time, and which task has to wait for all of them?
->
 > <details>
 > <summary>Check your answer</summary>
 >
@@ -544,8 +525,7 @@ The weekly model retrain begins with its own data health check for the right num
 
 🌱 **Level 1:** the model learns from past plant records. It scores every crop in every city, then ranks the crops inside each city.
 
-> [!IMPORTANT]
-> **Read this before the numbers.** A label of `0` means *no record was found*. It does **not** mean the crop can't grow there. The model learns where records exist, which is not the same as where something could thrive.
+**A label of `0` means *no record was found*. It does **not** mean the crop can't grow there. The model learns where records exist, which is not the same as where something could thrive.**
 
 🌿 **Level 2: how it learns, in five steps**
 
@@ -612,9 +592,6 @@ A **baseline** is a simple benchmark the model has to beat. The model's scores a
 
 **What you're looking at:** each row is one round of testing. In round 1, the first city (shaded blue) is held out and scored, and the other cities are used for training. In round 2, the second city is held out, and so on through round 46. Only the first 10 of the 46 cities are drawn.
 
-> [!TIP]
-> **Try it.** Trace the blue box down the rows with your finger. It moves one place each round. After round 46, how many times has each city been the unseen one?
->
 > <details>
 > <summary>Check your answer</summary>
 >
@@ -676,9 +653,6 @@ flowchart TD
   P --> U["Update the crop suitability scores table and the explanations table"]
 ```
 
-> [!TIP]
-> **Pause and predict.** Suppose a new model finishes training but performs *worse* than the one currently in use. What do you think the system does?
->
 > <details>
 > <summary>Check your answer</summary>
 >
@@ -790,9 +764,6 @@ Airflow was configured with:
 
 **What you're looking at:** everything inside the dashed line sits in one UpCloud zone. Visitors from the public internet come in over HTTPS to **Caddy**, which handles HTTPS, and then to the **API**, which serves them. Along the other edge, public data (GBIF, ISRIC WoSIS, OpenWeatherMap, Open-Meteo, NASA POWER) is pulled in on a schedule. On the cloud server, the *pipeline services* are Airflow (schedules the data pulls), dbt (builds the data models) and retraining (refreshes the model weekly). A private network links the cloud server to the managed database, which holds two databases: `defaultdb` (project data) and `airflow_meta` (Airflow's own state, the metadata database mentioned above).
 
-> [!TIP]
-> **Try it.** Find the two parts that deal with the outside world. Which one meets visitors, and which one meets public data?
->
 > <details>
 > <summary>Check your answer</summary>
 >
@@ -839,9 +810,6 @@ The soil data pipeline also exceeded its original 30-minute timeout, taking appr
 
 The banner underneath reads *Running cost is small and visible*: about €3.36, from the team's check of the billing page. The cost section below gives it as a daily figure.
 
-> [!TIP]
-> **Try it.** Which of the three issues was solved by waiting, rather than by changing anything?
->
 > <details>
 > <summary>Check your answer</summary>
 >
@@ -916,9 +884,6 @@ The monitoring diagram adds some detail. Everything listens only on the server's
 
 **What you're looking at:** the grey box is the UpCloud server, where everything listens on `127.0.0.1`, an address that means "this computer only". Three things are measured: the server (through `node_exporter`, port 9100), the API (`/metrics`, port 8000) and the assistant (`/assistant/metrics`, port 8001). **Prometheus** (port 9090) asks each of them every 15 seconds and keeps 15 days of readings. **Grafana** (port 3030) has 3 dashboards and asks Prometheus for the numbers. The **alert script** runs every minute and emails your inbox when something is wrong. To look at the dashboards, you open Grafana in a browser through an SSH tunnel.
 
-> [!TIP]
-> **Try it.** Follow the arrows. Which tool asks the server, the API and the assistant for their numbers, and which one sends the email?
->
 > <details>
 > <summary>Check your answer</summary>
 >
@@ -953,9 +918,6 @@ The monitoring diagram adds some detail. Everything listens only on the server's
 
 **What you're looking at:** the API traffic dashboard, showing how the platform's API is being used. The tiles show requests in the last hour (68), server errors in the last hour (0), busy replies (0), and a response-time tile for the slowest 5% of requests (24.6 ms; its title is cut off in the screenshot). The charts show requests per second for each page of the API, such as `/cities`, `/cities/{city}/companions` and `/cities/{city}/plants`, and replies by *status code* (200, 404, 405, 422, 500 and 503). Further down are response times and the share of requests that failed.
 
-> [!TIP]
-> **Try it.** Which status code is the fast "busy" reply described in the load test?
->
 > <details>
 > <summary>Check your answer</summary>
 >
