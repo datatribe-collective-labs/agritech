@@ -749,7 +749,7 @@ The soil data pipeline also exceeded its original 30-minute timeout, taking appr
 | Python version | The Ubuntu LTS image ships Python 3.14, while Airflow 2.9.1 supports 3.8 to 3.11. An older interpreter was installed separately for Airflow's environment. | Check tool and Python compatibility before choosing an image. |
 | Tool dependency clashes | Airflow and dbt need conflicting package versions. | Separate virtual environments for each tool, run as systemd services. |
 
-The banner underneath reads *Running cost is small and visible*: about €3.36, from the team's check of the billing page. The cost section below gives it as a daily figure.
+The banner underneath reads *Running cost is about €3.36 per day (€1226.40 per year), from the team's check of the billing page. The cost section below gives it as a daily figure.
 
 The **private route to the database**. The connection simply wasn't ready straight away.
 
