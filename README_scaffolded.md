@@ -6,23 +6,17 @@
 
 ---
 
-## How to read this README
-
-This page is built in layers, so you can stop at whatever depth suits you. Nothing is hidden to keep it from you. It is folded away so the page stays easy to move through.
-
 | Marker | Level | What you get |
 |---|---|---|
 | 🌱 **Level 1** | The idea | Descriptive, no jargon. Always visible. |
 | 🌿 **Level 2** | How it fits together | Pictures, analogies and diagrams. A few tool names appear, each explained. |
 | 🌳 **Level 3** | Under the hood | Technical detail, numbers and settings. Folded inside click-to-open sections. |
 
-**How the folding works:** a line with a small triangle (▸) is a click-to-open section. Click it to open, click again to close. Open as many as you like.
-
 **Choose your path**
 
 | If you are... | Start here, then go as deep as you like |
 |---|---|
-| Curious, or a farmer or community member | [The idea in one minute](#the-idea-in-one-minute) → [The platform at a glance](#the-platform-at-a-glance) → [Check your understanding](#check-your-understanding) |
+| A gardener, farmer or somebody who eats food | [The idea in one minute](#the-idea-in-one-minute) → [The platform at a glance](#the-platform-at-a-glance) → [Check your understanding](#check-your-understanding) |
 | A designer or researcher | [Follow the data](#follow-the-data-system-design) → [The data model](#the-data-model) → [Explaining the scores with SHAP](#explaining-the-scores-with-shap) |
 | A developer or data person | Open the 🌳 sections everywhere, then [Retraining and serving the model](#retraining-and-serving-the-model) and [Moving to UpCloud](#moving-to-upcloud-deployment) |
 | A funder or partner | [Values and governance](#values-and-governance) → [Business plan](#business-plan) → the cost and load test in [Moving to UpCloud](#moving-to-upcloud-deployment) |
