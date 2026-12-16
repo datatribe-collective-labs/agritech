@@ -41,14 +41,14 @@ Who gets to decide how data about people and land is stored, used and shared. Yo
 
 ---
 
-## The idea in one minute
+## The idea
 
-- **The problem:** healthy soil is disappearing, largely because the same crop is grown on the same land season after season.
+- **The problem:** healthy soil is being used up, largely because the same crop is grown on the same land season after season.
 - **The approach:** look at how plants *relate to each other and to their place*, and use that to support better pairing choices.
 - **What this platform does:** it brings together public data on plants, soil, weather and water, uses machine learning to score how suitable crops are for a city, and explains the score in terms a farmer can follow.
 - **Who it is for:** farmers in the field, reached through a simple screen and a chat assistant.
 
-### Agricultural Planting Intelligence Platform
+### Agricultural Relational Planting Intelligence Platform
 
 <details>
 <summary>🌿 <b>The original technical summary (open when you're ready for the jargon)</b></summary>
@@ -63,11 +63,11 @@ A Data & AI intelligence pipeline that focuses on relational planting to help fa
 
 ---
 
-## Why this exists
+### Why this exists
 
 The main driver is decades of intensive **monoculture** farming: growing the same crop on the same land, season after season. That strips the soil of the organic matter and biological diversity that keep it productive.
 
-## Relational planting
+### Relational planting
 
 Plants affect each other and the ground they share: through shade, water, soil nutrients, pests and more. **Relational planting** puts those *relationships* first. The question is not only "what is this plant?" but "what does this plant give to, and ask of, its neighbours and its place?"
 
