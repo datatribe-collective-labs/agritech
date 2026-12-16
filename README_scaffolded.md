@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/datatribe-collective-labs/agritech/actions/workflows/ci.yml/badge.svg)](https://github.com/datatribe-collective-labs/agritech/actions/workflows/ci.yml)
 
-> **RELATE in one sentence:** a data and AI platform that helps farmers choose which plants to grow *together*. It gathers public information on plants, soil, weather and water, scores how suitable crops are for a place, and shows the reasons behind each score.
+**RELATE in one sentence:** a data and AI platform that helps farmers choose which plants to grow *together*. It gathers public information on plants, soil, weather and water, scores how suitable crops are for a place, and shows the reasons behind each score.
 
 ---
 
