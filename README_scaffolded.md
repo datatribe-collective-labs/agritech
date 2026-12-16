@@ -8,13 +8,11 @@ RELATE is a relational planting and agroforestry project that helps people think
 
 ---
 
-## Why This Exists and How We Work
+**Why This Exists and How We Work**
 
 Soil is lost every second to erosion and degradation, driven heavily by decades of growing the same crop on the same ground season after season until organic matter and living diversity wear thin. Relational planting looks at the living web instead: how plants share light, moisture, nutrients, roots, and space, and how keeping living cover over the ground stops bare soil from being left exposed. In the interface, people work with local, everyday plant names (plantName) while scientific species names (species) stay tucked underneath as reference keys for matching records and catalogues.
 
----
-
-## Values and governance
+**Values and governance**
 
 🌱 Before the technology, there are agreements about how the project should behave: who carries financial risk, who controls the data, and why the platform is built for human-sized, local contexts rather than for extraction.
 
@@ -33,7 +31,7 @@ Who gets to decide how data about people and land is stored, used and shared. Yo
 
 </details>
 
-## Business plan
+**Business plan**
 
 On the business side, RELATE is planned around a co-op or social enterprise structure (Ltd/Oy) in Tampere or Helsinki after MVP validation, owned by the founding team with DataTribe acting as a development partner rather than an owner. The goal is to keep the app free and open for growers—starting with outdoor crops and relational planting groups informed by sources like IDEP and grower stories, and deliberately leaving rigid planting schedulers out of scope—while sustaining the work through pilot sums, joint funding applications, grants, or research data licenses and pilot fees rather than a paid SaaS subscription. Early pilots target South Korea, Kenya, and Finland (with early outreach including a coconut and orange farm in Ghana), running on a lean setup while bringing in agroecology and social-impact collaborators and keeping overhead low with open data and lightweight cloud infrastructure.
 
@@ -47,6 +45,8 @@ On the business side, RELATE is planned around a co-op or social enterprise stru
 - **The approach:** look at how plants *relate to each other and to their place*, and use that to support better pairing choices.
 - **What this platform does:** it brings together public data on plants, soil, weather and water, uses machine learning to score how suitable crops are for a city, and explains the score in terms a farmer can follow.
 - **Who it is for:** farmers in the field, reached through a simple screen and a chat assistant.
+
+---
 
 ### Agricultural Relational Planting Intelligence Platform
 
@@ -63,11 +63,11 @@ A Data & AI intelligence pipeline that focuses on relational planting to help fa
 
 ---
 
-### Why this exists
+**Why this exists**
 
 The main driver is decades of intensive **monoculture** farming: growing the same crop on the same land, season after season. That strips the soil of the organic matter and biological diversity that keep it productive.
 
-### Relational planting
+**Relational planting**
 
 Plants affect each other and the ground they share: through shade, water, soil nutrients, pests and more. **Relational planting** puts those *relationships* first. The question is not only "what is this plant?" but "what does this plant give to, and ask of, its neighbours and its place?"
 
