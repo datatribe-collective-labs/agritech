@@ -339,12 +339,7 @@ Everything from Airflow onward sits inside the box labelled Docker containerisat
 
 All three are built from one lineage: every table can be traced back to the load that produced it.
 
-> <details>
-> <summary>Check your answer</summary>
->
-> 46 × 41 = **1,886 rows**, one for every crop in every city. That is exactly the figure in the latest run, described in the machine learning section below.
->
-> </details>
+46 × 41 = **1,886 rows**, one for every crop in every city. That is exactly the figure in the latest run, described in the machine learning section below.
 
 **From raw to ready: four layers.** dbt runs these four layers, with tests at each step.
 
