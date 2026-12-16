@@ -106,6 +106,10 @@ flowchart LR
   E --> F["Machine learning model: crop suitability scores"]
   F --> G["API"]
   G --> H["Screen for farmers plus chat assistant"]
+
+
+
+
 ```
 
 **The same chain, as a kitchen.** Analogies are a memory aid, not a technical definition.
