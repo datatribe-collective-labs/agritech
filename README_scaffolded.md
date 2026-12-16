@@ -43,8 +43,6 @@ Who gets to decide how data about people and land is stored, used and shared. Yo
 
 ## The idea in one minute
 
-🌱 **Level 1**
-
 - **The problem:** healthy soil is disappearing, largely because the same crop is grown on the same land season after season.
 - **The approach:** look at how plants *relate to each other and to their place*, and use that to support better pairing choices.
 - **What this platform does:** it brings together public data on plants, soil, weather and water, uses machine learning to score how suitable crops are for a city, and explains the score in terms a farmer can follow.
@@ -67,15 +65,9 @@ A Data & AI intelligence pipeline that focuses on relational planting to help fa
 
 ## Why this exists
 
-🌱 **Level 1**
-
-> Every second, the world loses roughly four football fields of healthy soil. By 2050, an estimated 95% of Earth's land could be degraded (Save Soil / UNEP, 2024).
-
 The main driver is decades of intensive **monoculture** farming: growing the same crop on the same land, season after season. That strips the soil of the organic matter and biological diversity that keep it productive.
 
-## What relational planting means
-
-🌱 **Level 1**
+## Relational planting
 
 Plants affect each other and the ground they share: through shade, water, soil nutrients, pests and more. **Relational planting** puts those *relationships* first. The question is not only "what is this plant?" but "what does this plant give to, and ask of, its neighbours and its place?"
 
@@ -590,9 +582,7 @@ SHAP stands for **SHapley Additive exPlanations**. It identifies how individual 
 
 ## Retraining and serving the model
 
-🌱 **Level 1:** the model is refreshed every week as new data arrives, but a new model only replaces the one in use if it clears several checks. If it doesn't, the previous model stays in place.
-
-🌿 **Level 2:** this is the weekly decision path. Follow it with your finger.
+Every Sunday at 09:00, an automated retraining flow checks data health, compares a dataset fingerprint against the active model's training data so unchanged data does not trigger wasted work, and requires any candidate model to beat the strongest baseline and stay within 0.03 AUC (Area Under the Curve, a measure of ranking/classification separation) of the live model, while noting when a 95% confidence interval includes zero. If a candidate fails those checks, it is rejected and the previous model stays live.
 
 ```mermaid
 flowchart TD
@@ -609,6 +599,8 @@ flowchart TD
   W --> P
   P --> U["Update the crop suitability scores table and the explanations table"]
 ```
+
+The model is refreshed every week as new data arrives, but a new model only replaces the one in use if it clears several checks. If it doesn't, the previous model stays in place.
 
 The new model is automatically **rejected and recorded**, the Airflow task is marked as **failed**, and the previously deployed model **remains available**.
 
