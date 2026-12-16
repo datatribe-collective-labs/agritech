@@ -364,13 +364,8 @@ All three are built from one lineage: every table can be traced back to the load
 
 **What you're looking at:** a top-to-bottom map from raw data to the three kinds of reader. Five public sources are loaded by Airflow into PostgreSQL as raw tables. dbt builds the four layers. From the marts layer come the tables for the API and the table the model learns from. The warehouse is the star schema, with one fact table in the middle and six dimension tables around it, and analysts use it at the bottom.
 
->
-> <details>
-> <summary>Check your answer</summary>
->
-> **500 km** appears on the fact table: each plant sighting is linked to the nearest city within 500 km. **100 km** appears on the model table, `mart_species_city_suitability`: the label is 1 when the crop was seen within 100 km.
->
-> </details>
+**500 km** appears on the fact table: each plant sighting is linked to the nearest city within 500 km. **100 km** appears on the model table, `mart_species_city_suitability`: the label is 1 when the crop was seen within 100 km.
+
 
 <details>
 <summary>🌳 <b>Read the diagram as text</b></summary>
@@ -431,12 +426,8 @@ A **DAG** is a workflow: a set of tasks with a fixed order that never loops back
 
 **What you're looking at:** Airflow's home screen, listing the platform's two DAGs. For each you can see the owner (`planting_team`), its tags, the schedule, when it last ran and when it is next due. The coloured circles count runs by status: dark green for succeeded, light green for running, red for failed. The blue banner at the top confirms the NASA DAG was triggered by hand.
 
-> <details>
-> <summary>Check your answer</summary>
->
-> `planting_intelligence_pipeline` runs every day at 06:00. `planting_nasa_historical` runs every Sunday at 03:00.
->
-> </details>
+`planting_intelligence_pipeline` runs every day at 06:00. `planting_nasa_historical` runs every Sunday at 03:00.
+
 
 <div align="center">
   <a href="images/data-pipeline.png"><img alt="Airflow grid and graph views of planting_intelligence_pipeline: a start task fans out to four parallel fetch tasks (weather, plants, soil, water), which all join at log_summary." src="images/data-pipeline.png" /></a>
@@ -447,12 +438,7 @@ A **DAG** is a workflow: a set of tasks with a fixed order that never loops back
 
 **What you're looking at:** the daily pipeline for the 9 August run. On the right (the *graph view*), a `start` task fans out into four fetch tasks (`fetch_weather`, `fetch_plants`, `fetch_soil`, `fetch_water`) that run side by side, then all join at `log_summary`. On the left (the *grid view*), each column is one run and each row is one task. Green means succeeded and red means failed. One unusually tall bar marks a single run that took far longer than the others.
 
-> <details>
-> <summary>Check your answer</summary>
->
-> **Four** fetch tasks run in parallel (plants, soil, weather, water). **`log_summary`** waits for all four before it runs.
->
-> </details>
+**Four** fetch tasks run in parallel (plants, soil, weather, water). **`log_summary`** waits for all four before it runs.
 
 <div align="center">
   <a href="images/nasa-pipeliune.png"><img alt="Airflow grid and graph views of planting_nasa_historical: a single task, fetch_nasa_power, shown as successful." src="images/nasa-pipeliune.png" /></a>
@@ -587,12 +573,7 @@ A **baseline** is a simple benchmark the model has to beat. The model's scores a
 
 **What you're looking at:** each row is one round of testing. In round 1, the first city (shaded blue) is held out and scored, and the other cities are used for training. In round 2, the second city is held out, and so on through round 46. Only the first 10 of the 46 cities are drawn.
 
-> <details>
-> <summary>Check your answer</summary>
->
-> Exactly **once** each. Every city gets a turn as the one the model has never seen.
->
-> </details>
+Exactly **once** each. Every city gets a turn as the one the model has never seen.
 
 </details>
 
@@ -648,12 +629,7 @@ flowchart TD
   P --> U["Update the crop suitability scores table and the explanations table"]
 ```
 
-> <details>
-> <summary>Check your answer</summary>
->
-> The new model is automatically **rejected and recorded**, the Airflow task is marked as **failed**, and the previously deployed model **remains available**.
->
-> </details>
+The new model is automatically **rejected and recorded**, the Airflow task is marked as **failed**, and the previously deployed model **remains available**.
 
 <details>
 <summary>🌳 <b>The details: schedule, health check, fingerprint, and the two requirements</b></summary>
@@ -759,12 +735,7 @@ Airflow was configured with:
 
 **What you're looking at:** everything inside the dashed line sits in one UpCloud zone. Visitors from the public internet come in over HTTPS to **Caddy**, which handles HTTPS, and then to the **API**, which serves them. Along the other edge, public data (GBIF, ISRIC WoSIS, OpenWeatherMap, Open-Meteo, NASA POWER) is pulled in on a schedule. On the cloud server, the *pipeline services* are Airflow (schedules the data pulls), dbt (builds the data models) and retraining (refreshes the model weekly). A private network links the cloud server to the managed database, which holds two databases: `defaultdb` (project data) and `airflow_meta` (Airflow's own state, the metadata database mentioned above).
 
-> <details>
-> <summary>Check your answer</summary>
->
-> **Caddy** (with the API behind it) meets visitors, over HTTPS. **Airflow** meets public data, through scheduled pulls.
->
-> </details>
+**Caddy** (with the API behind it) meets visitors, over HTTPS. **Airflow** meets public data, through scheduled pulls.
 
 </details>
 
@@ -805,12 +776,7 @@ The soil data pipeline also exceeded its original 30-minute timeout, taking appr
 
 The banner underneath reads *Running cost is small and visible*: about €3.36, from the team's check of the billing page. The cost section below gives it as a daily figure.
 
-> <details>
-> <summary>Check your answer</summary>
->
-> The **private route to the database**. The connection simply wasn't ready straight away.
->
-> </details>
+The **private route to the database**. The connection simply wasn't ready straight away.
 
 </details>
 
@@ -879,12 +845,7 @@ The monitoring diagram adds some detail. Everything listens only on the server's
 
 **What you're looking at:** the grey box is the UpCloud server, where everything listens on `127.0.0.1`, an address that means "this computer only". Three things are measured: the server (through `node_exporter`, port 9100), the API (`/metrics`, port 8000) and the assistant (`/assistant/metrics`, port 8001). **Prometheus** (port 9090) asks each of them every 15 seconds and keeps 15 days of readings. **Grafana** (port 3030) has 3 dashboards and asks Prometheus for the numbers. The **alert script** runs every minute and emails your inbox when something is wrong. To look at the dashboards, you open Grafana in a browser through an SSH tunnel.
 
-> <details>
-> <summary>Check your answer</summary>
->
-> **Prometheus** asks all three, every 15 seconds. Grafana and the alert script both ask Prometheus. The **alert script** sends the email.
->
-> </details>
+**Prometheus** asks all three, every 15 seconds. Grafana and the alert script both ask Prometheus. The **alert script** sends the email.
 
 <div align="center">
   <a href="images/grafana_dashboard.png"><img alt="Grafana folder called Planting Intelligence listing three dashboards, API traffic, Assistant and Server, each with tags. The Alert rules tab shows 0." src="images/grafana_dashboard.png" /></a>
@@ -913,12 +874,7 @@ The monitoring diagram adds some detail. Everything listens only on the server's
 
 **What you're looking at:** the API traffic dashboard, showing how the platform's API is being used. The tiles show requests in the last hour (68), server errors in the last hour (0), busy replies (0), and a response-time tile for the slowest 5% of requests (24.6 ms; its title is cut off in the screenshot). The charts show requests per second for each page of the API, such as `/cities`, `/cities/{city}/companions` and `/cities/{city}/plants`, and replies by *status code* (200, 404, 405, 422, 500 and 503). Further down are response times and the share of requests that failed.
 
-> <details>
-> <summary>Check your answer</summary>
->
-> **503**. The "Busy replies" tile counts these.
->
-> </details>
+**503**. The "Busy replies" tile counts these.
 
 <div align="center">
   <a href="images/grafana_ai_monitoring.png"><img alt="Grafana Assistant dashboard for the last 6 hours: tiles for questions, sent for review, two feedback counts and tokens used today against a budget, with charts of questions per minute, cached or fresh answers, questions stopped or sent for review per hour, and model tokens per hour." src="images/grafana_ai_monitoring.png" /></a>
