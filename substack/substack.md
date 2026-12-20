@@ -75,9 +75,7 @@ quality check for the right amount of cities, crops, no duplicates, and a finger
   
 ### MACHINE LEARNING: CROP SUITABILITY
 
-The machine learning model learns from the crop-city compatibility established in the mart. It scores every crop in every city based on distance proximity of 100km, ranks each one, and learns from the table using a leave-one-out strategy. The latest run used 1,886 rows, which equates to 46 cities that met the distance requirement multiplied by 41 total crops featured for the current phase.
-
-The following models were compared: RandomForestClassifier, LogisticRegression, KNeighborsClassifier and XGBClassifier. In all, RandomForestClassifier had the best accuracy at 64.8%, and couldn't handle missing values, but XGBClassifier became the preferred choice since it ticked all the boxes for handling missing values and explainability, even though it emerged as the second-best accurate model.
+Machine learning becomes crucial in making the system intelligent as the model learns from the crop-city compatibility established in the data mart.The following models were compared: RandomForestClassifier, LogisticRegression, KNeighborsClassifier and XGBClassifier. In all, RandomForestClassifier had the best accuracy at 64.8%, but couldn't handle the missing values. XGBClassifier became the preferred choice since it ticked all the boxes for handling missing values and sufficed for explainability, even though it emerged as the second-best accurate model. It scores every crop in every city based on distance proximity, ranks each one, and learns from the table using a leave-one-out strategy. The latest run used 1,886 rows, which equates to 46 cities that met the distance requirement multiplied by 41 total crops featured for the current phase.
 
 
   <div align="center">
