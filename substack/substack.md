@@ -24,8 +24,6 @@ The platform makes it practical by:
   <br>
   <br>
 
-### System Design 
-
 The archetectural design took a left-to-right story covering plant, soil, water, weather, and NASA data sources. It also includes Airflow in the orchestration layer which coordinates ingestion, scheduling, and movement of data into a PostgreSQL database. PostgreSQL provides the underlying data platform for subsequent transformation and analytical workflows. dbt(data build tool) manages the transformation layer, where ingested data undergoes crop compatibility modelling, data quality checks, and feature engineering. The resulting datasets are organised into feature tables that provide the inputs for the machine-learning pipeline. The machine learning model evaluates crop suitability and potential relationships between plants, producing scores along with associated insights to support planting decisions. The model outputs are exposed through an API layer, which acts as the communication interface between the machine-learning component and the user Interface. Upcloud ultimately provides the infrastructure for delivering the platform to potential farmers in the field through the user interface, where they could explore crop suitability assessments, understand the factors influencing model scores, and interact with the platform's governed conversational AI assistant for follow-through insights and accompanying explanations based on available data and model outputs.
 
 <div align="center">
