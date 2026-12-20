@@ -133,7 +133,16 @@ The accepted model is published, and the system updates the crop suitability sco
 ### UpCloud Migration & Deployment
 
 Relate platform was initially developed and tested locally using Docker Compose, with Airflow, dbt, and PostgreSQL running in separate containers. As the project progressed, the infrastructure had to be migrated to UpCloud to provide a more reliable deployment environment.
-The system design had to be updated to cover for security, monitoring and AI governance.
+The system design had to be updated to cover for security, monitoring, alerts and AI governance.
+
+### System Design (Version 2)
+<div align="center">
+  <img src="https://github.com/datatribe-collective-labs/agritech/blob/main/images/system%20design%202.png?raw=true" />
+  <br>
+   <sub><b>Airflow Orchestration</b></sub>
+</div>
+  <br>
+
 
 UpCloud was selected primarily for its EU data residency, predictable operating costs, and the flexibility to combine a managed database with a self-managed Linux server. The deployment was established in the Helsinki zone (FI-HEL2), using one cloud server (2 CPU, 8 GB RAM) and one managed PostgreSQL instance (2 CPU, 8 GB RAM, 10 GB storage).
 The migration began with provisioning the managed PostgreSQL database and cloud server, followed by configuring their private network connection. SSH access and database connectivity were verified before installing the project’s dependencies. Since the default Ubuntu image came with Python 3.14, which was incompatible with Airflow 2.9.1, Python 3.11 was installed separately.
@@ -148,9 +157,9 @@ At this point, an architectural decision on the containerization, which comes wi
   <br>
 Given that the infrastructural setup had reached an optimal level, the data pipelines and dbt transformations were migrated. Thereafter, the database schemas and seed tables were established, the different data layers built and tested, and historical NASA climate data loaded. The subsequent layers, including API, Machine Learning Model, AI assistant, and monitoring services, were subsequently deployed on the same server.
 
-#### Challenges Encountered During Migration
+#### Challenges Encountered During Migration to Upcloud
 
-During the migration, several configuration issues were encountered, including delayed private network availability, outdated container paths, missing database tables, and connection settings that could allow jobs to fall back to a local database. These were addressed through configuration adjustments and improved deployment checks. The soil data pipeline also exceeded its original 30-minute timeout, taking approximately 35 minutes to process 55 cities. Its timeout was consequently increased to 90 minutes.
+During the migration, several configuration issues were encountered, including delayed private network availability, outdated container paths, missing database tables, and connection settings that could allow jobs to fall back to a local database. These were addressed through configuration adjustments and improved deployment checks. The soil data pipeline also exceeded its original 30-minute timeout, taking approximately 35 minutes to process 55 cities. Its timeout was consequently increased to 90 minutes due to the characteristic scalabilty that Upcloud supports.
 
 <br>
 <div align="center">
@@ -160,13 +169,13 @@ During the migration, several configuration issues were encountered, including d
 </div>
   <br>
   
-#### Multi-User API Load Testing & Cost
-A load test was conducted to assess the capacity of the deployment. At 20 and 100 simulated users, the API recorded no failures, with 95% of responses taking less than 80 milliseconds. At 500 users, approximately 7% of requests failed because the database connection pool became exhausted. This led to the introduction of a 60-second cache for read-only responses, two API workers, an expanded connection pool, and a fast busy response when capacity is reached. 
-The deployment demonstrates that relatively modest cloud infrastructure on Upcloud can support the platform's data engineering, machine learning, API, Machine Learning and AI assistant services at a fair price of 3.36 Euros daily.
+#### Upcloud Support for Multi-User API Load Testing & Cost
+A load test was conducted to assess the capacity of the deployment. At 20 and 100 simulated users, the API recorded no failures, with 95% of responses taking less than 80 milliseconds. At 500 simulated users, approximately 7% of requests failed because the database connection pool became exhausted. This led to the introduction of a 60-second cache for read-only responses, two API workers, an expanded connection pool, and a fast busy response when capacity is reached. 
+The deployment demonstrates that Upcloud infrastructural can support for the platform's data engineering, machine learning, API, Machine Learning and AI assistant services at a fair price of 3.36 Euros daily.
   <br>
   
-### Monitoring & Alerts
-Prometheus and Grafana run on the UpCloud server to show the platform's health up to the minute. Prometheus checks the server, the API and the AI assistant every 15 seconds and keeps the numbers for 15 days to keep the server's main disk from filling up. 
+### Upcloud Supports Monitoring & Alerts
+Prometheus and Grafana run on the UpCloud server to show the platform's performance status up to the minute. Prometheus checks the server, the API and the AI assistant every 15 seconds and keeps the numbers for 15 days to keep the server's main disk from filling up. 
   <br>
 <div align="center">
   <img src="https://github.com/datatribe-collective-labs/agritech/blob/main/images/grafana%20system.png?raw=true" />
