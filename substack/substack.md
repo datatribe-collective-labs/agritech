@@ -134,17 +134,18 @@ The accepted model is published, and the system updates the crop suitability sco
 
 The AI layer incorporates transparency, security, a human in the loop, and governance in drilling into the explainable intelligence of the system's own result.
 
+
 <table align="center">
   <tr>
     <td align="center" width="50%">
-      <img src="images/ui-1.png" width="100%" alt="Planting Intelligence landing page">
+      <img src="https://github.com/datatribe-collective-labs/agritech/blob/main/images/ui-1.png?raw=true" width="100%" alt="Planting Intelligence landing page">
       <br>
-      <b>Landing Page</b>
+      <strong>Landing Page</strong>
     </td>
     <td align="center" width="50%">
-      <img src="images/ui-2.png" width="100%" alt="Planting Intelligence explainability interface">
+      <img src="https://github.com/datatribe-collective-labs/agritech/blob/main/images/ui-2.png?raw=true" width="100%" alt="Planting Intelligence explainability interface">
       <br>
-      <b>Explainability UI</b>
+      <strong>Explainability UI</strong>
     </td>
   </tr>
 </table>
