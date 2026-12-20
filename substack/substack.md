@@ -84,10 +84,10 @@ Machine learning becomes crucial in making the system intelligent as the model l
    <sub><b>Machine Learning Workflow</b></sub>
 </div>
 <br>
-The model uses a leave-one-out strategy by training on all other cities and never saw the data from the city being tested. This approach is viewed as stricter than a random split, which would let the model learn a city's climate from its neighbouring rows and look better than it truly is. Here, the scores are dependent on two simple baselines:
+The model uses a leave-one-out strategy such that it trains on all cities except one that is being tested. This approach is viewed as stricter and more reliable unlike a random split, which would have let the model learn a city's climate from its neighbouring rows and deceptively look better than it truly is. Here, the scores are dependent on two simple baselines:
 
-- **Popularity**: which measures how often the crop is recorded in other cities) and 
-- **trait fit**: representing the share of plain fit checks that the crop passes
+- **Popularity**: which measures how often the crop is recorded in other cities and 
+- **trait fit**: representing the share of plain fit checks that the crop passes such as Ph values and growth degree days.
 <br>
 <div align="center">
   <img src="https://github.com/datatribe-collective-labs/agritech/blob/main/images/ml%20leave%20one%20out.png?raw=true" />
@@ -98,16 +98,13 @@ The model uses a leave-one-out strategy by training on all other cities and neve
 
 ### Model Explainability With SHAP (Shapely Adaptive Explanations)
 
-The system does not only produce crop suitability scores; it also provides explanations for why a crop receives a particular score using SHAP, which identifies  how individual input features influence the model's prediction.
+The system does not only produce crop suitability scores; it also provides explanations for why a crop receives a score using SHAP. SHAP features as a tool which identifies  how individual input features influence the model's prediction.
 Each feature contributes either positively or negatively to the final score as follows:
 Positive contribution: pushes the predicted score higher.
 Negative contribution: pulls the predicted score lower.
 Base value: represents the model's starting prediction before individual feature contributions are applied.
 Together, the base value and feature contributions explain the relevant model output to a potential farmer.
 
-### Important limitations of SHAP
-
-The use of SHAP as an explainability aid only highlights how the model arrived at a prediction. It does not establish the actual biological reasons why a crop grows well in a particular environment.
 
 ### Retraining & Serving Model Through MLOPS (Machine Learning Operations)
 
