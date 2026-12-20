@@ -190,13 +190,6 @@ Given that the infrastructural setup had reached an optimal level, the data pipe
 
 During the migration, several configuration issues were encountered, including delayed private network availability, outdated container paths, missing database tables, and connection settings that could allow jobs to fall back to a local database. These were addressed through configuration adjustments and improved deployment checks. The soil data pipeline also exceeded its original 30-minute timeout, taking approximately 35 minutes to process 55 cities. Its timeout was consequently increased to 90 minutes due to the characteristic scalabilty that Upcloud supports.
 
-<br>
-<div align="center">
-  <img src="https://github.com/datatribe-collective-labs/agritech/blob/main/images/challenges%20and%20cost.png?raw=true" />
-  <br>
-   <sub><b>Upcloud Architecture</b></sub>
-</div>
-  <br>
   
 #### Upcloud Support for Multi-User API Load Testing & Cost
 A load test was conducted to assess the capacity of the deployment. At 20 and 100 simulated users, the API recorded no failures, with 95% of responses taking less than 80 milliseconds. At 500 simulated users, approximately 7% of requests failed because the database connection pool became exhausted. This led to the introduction of a 60-second cache for read-only responses, two API workers, an expanded connection pool, and a fast busy response when capacity is reached. 
@@ -244,3 +237,11 @@ Grafana reads those stored numbers and draws them as live charts. A separate ale
 </div>
   <br>
   <br>
+  
+### Cost and lessons learned
+
+For the size of RELATE's infrastructure, UpCloud has been relatively cheap at about €3.36 a day for the whole workspace, including the managed database.
+
+The latest Ubuntu LTS image ships Python 3.14, so some package versions needed adjusting. Since this is Linux, other Python versions can be installed alongside it, and Airflow runs in its own virtual environment for this reason.
+
+UpCloud's managed PostgreSQL also lets you create several databases on one instance. We used this to keep Airflow's run history in a separate database (airflow_meta), apart from the platform data in defaultdb, so the orchestration layer can be tracked continuously.
