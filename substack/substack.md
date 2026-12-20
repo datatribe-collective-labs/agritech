@@ -15,7 +15,7 @@ The platform makes it practical by:
 - Scoring every crop in every city with a machine-learning model, and shows the reasons behind each score in human-readable language,
 - Letting a farmer ask follow-up questions to a governed AI assistant that only explains what the data and model already spelt-out,
 
-### System Design
+### System Design (Version 1)
 <div align="center">
   <img src="https://github.com/datatribe-collective-labs/agritech/blob/main/images/sys-design.png?raw=true" />
   <br>
@@ -108,7 +108,7 @@ Together, the base value and feature contributions explain the relevant model ou
 
 ### Retraining & Serving Model Through MLOPS (Machine Learning Operations)
 
-The system is designed to periodically update its machine learning model as new environmental data become available. Model retraining is automated through Apache Airflow and takes place every Sunday at 09:00, in the aftermath of the daily data pipeline runs at 06:00. It allows the retraining process to use the latest available soil, climate and other relevant data already loaded into the database. Here, the system is automated to build the model’s input table to ensure that the training data reflects the latest available information; then it checks if the data meets the minimum requirements such as:
+The system is designed to periodically update its machine learning model as new environmental data become available. Model retraining is automated through Apache Airflow and takes place every Sunday at 09:00, in the aftermath of the daily data pipeline runs at 06:00. It allows the retraining process to use the latest available soil, climate and other relevant data already loaded into the database. Here, the system is automated to build the model’s input table to ensure that the training data reflects the latest available information; then it checks if the data meets the minimum quality requirements such as:
 
 - Sufficient numbers of cities and crops.
 - No duplicate city-crop combinations.
@@ -121,18 +121,19 @@ The system is designed to periodically update its machine learning model as new 
    <sub><b>MLOPS Workflow</b></sub>
 </div>
   <br>
-Then, the system calculates a fingerprint of the training dataset and compares it with the fingerprint associated with the most recently deployed model. If the fingerprints match, then it means the data had not changed, so retraining is skipped instead of unnecessarily rebuilding the model to avoid waste. But if the data passes the validation test and had changed, the system trains and evaluates a new model, applying two performance requirements:
+Then, the system calculates a fingerprint of the training dataset and compares it with the fingerprint associated with the most recently deployed model. If the fingerprints match, then it means the data had not changed, so retraining is skipped to avoid resource wastage erupting from unnecessary retraining. But if the data passes the validation test and had changed, the system trains a model, evaluates it and applys two performance requirements checks:
 
 - The new model must perform better than the strongest baseline.
 - Its AUC must not be more than 0.03 below the currently deployed model's Area Under the Curve.
-If either requirement fails, then the new model is automatically rejected and recorded, and the Airflow task is marked as failed, while the previously deployed model remains available.
+If either requirement fails, then the new model is automatically rejected and recorded. The Airflow task is then marked as failed, while the previously deployed model remains available.
 Also, as a statistical safeguard, if the 95% confidence interval for the performance improvement includes zero, the system issues a warning and does not automatically reject the model, but indicates that the observed improvement may be due to chance.
 The accepted model is published, and the system updates the crop suitability scores table and the explanations table.
 <br>
 
-### Application Migration & Deployment To UpCloud
+### UpCloud Migration & Deployment
 
 Relate platform was initially developed and tested locally using Docker Compose, with Airflow, dbt, and PostgreSQL running in separate containers. As the project progressed, the infrastructure had to be migrated to UpCloud to provide a more reliable deployment environment.
+The system design had to be updated to cover for security, monitoring and AI governance.
 
 UpCloud was selected primarily for its EU data residency, predictable operating costs, and the flexibility to combine a managed database with a self-managed Linux server. The deployment was established in the Helsinki zone (FI-HEL2), using one cloud server (2 CPU, 8 GB RAM) and one managed PostgreSQL instance (2 CPU, 8 GB RAM, 10 GB storage).
 The migration began with provisioning the managed PostgreSQL database and cloud server, followed by configuring their private network connection. SSH access and database connectivity were verified before installing the project’s dependencies. Since the default Ubuntu image came with Python 3.14, which was incompatible with Airflow 2.9.1, Python 3.11 was installed separately.
