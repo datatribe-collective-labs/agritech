@@ -1,5 +1,6 @@
 ### Relate: Regenerating Soil for the Future
-The problem: the soil we depend on to grow our food is running out.Every second, the world loses roughly four football fields of healthy soil. By 2050, an estimated 95% of Earth's land could be degraded (Save Soil / UNEP, 2024).
+### The problem: 
+The soil we depend on to grow our food is running out.Every second, the world loses roughly four football fields of healthy soil. By 2050, an estimated 95% of Earth's land could be degraded (Save Soil / UNEP, 2024).
 The primary driver is decades of intensive monoculture farming, planting the same crop on the same land season after season. Each harvest takes nutrients out, and a single crop puts little back. Over the years, the soil loses the organic matter and the living diversity of microbes, fungi and worms that keep it productive. Commercial farmers then lean harder on synthetic fertilisers to maintain yields, which can be expensive and doesn't rebuild what was lost.
 Smallholder farmers with thin margins rarely send soil to a lab nor does an agronomist nearby choose what to plant  This is where Relate can work with farmers to provide relational planting information that is timely, relevant and localised.
 Relate is a relational planting system technology, rooted in long-held land-based knowledge that scientists have only recently begun to study through the Western popularization of permaculture. This relational knowledge coupled with today’s digital technologies combines generational experience-based evidence with research-based evidence and live data. We apply this experience and data to farmers to offer:
@@ -23,9 +24,9 @@ The platform makes it practical by:
   <br>
   <br>
 
-System design (version 1): 
+### System Design 
 
-The initial design was a left-to-right story covering plant, soil, water, weather, and NASA data sources. It also includes Airflow in the orchestration layer which coordinates ingestion, scheduling, and movement of data into a PostgreSQL database. PostgreSQL provides the underlying data platform for subsequent transformation and analytical workflows. dbt(data build tool) manages the transformation layer, where ingested data undergoes crop compatibility modelling, data quality checks, and feature engineering. The resulting datasets are organised into feature tables that provide the inputs for the machine-learning pipeline. The machine learning model evaluates crop suitability and potential relationships between plants, producing scores along with associated insights to support planting decisions. The model outputs are exposed through an API layer, which acts as the communication interface between the machine-learning component and the user Interface. Upcloud ultimately provides the infrastructure for delivering the platform to potential farmers in the field through the user interface, where they could explore crop suitability assessments, understand the factors influencing model scores, and interact with the platform's governed conversational AI assistant for follow-through insights with accompanying explanations based on available data and model outputs.
+The archetectural design took a left-to-right story covering plant, soil, water, weather, and NASA data sources. It also includes Airflow in the orchestration layer which coordinates ingestion, scheduling, and movement of data into a PostgreSQL database. PostgreSQL provides the underlying data platform for subsequent transformation and analytical workflows. dbt(data build tool) manages the transformation layer, where ingested data undergoes crop compatibility modelling, data quality checks, and feature engineering. The resulting datasets are organised into feature tables that provide the inputs for the machine-learning pipeline. The machine learning model evaluates crop suitability and potential relationships between plants, producing scores along with associated insights to support planting decisions. The model outputs are exposed through an API layer, which acts as the communication interface between the machine-learning component and the user Interface. Upcloud ultimately provides the infrastructure for delivering the platform to potential farmers in the field through the user interface, where they could explore crop suitability assessments, understand the factors influencing model scores, and interact with the platform's governed conversational AI assistant for follow-through insights and accompanying explanations based on available data and model outputs.
 
 <div align="center">
   <img src="https://github.com/datatribe-collective-labs/agritech/blob/main/images/data-pipeline.png?raw=true" />
@@ -56,21 +57,21 @@ The model serves three kinds of readers from one lineage:
 </div>
 <br>
 The ingestion phase pulls from 5 public data sources for information on plants, soil, water, and weather. NASA climate data covers a city's dominant climatic conditions over a 10-year period. This phase also collects information about the time of ingestion so any downstream
-row can be traced to the load that produced it. The model also incorporates the Type 2 snapshots, which adds history and tracks how a city's soil values changed over time.
-Two Airflow DAGs handle data loading, separated by how frequently the underlying data changes:
+row can be traced to the load that produced it. The model also incorporates the dbt's Type 2 snapshots, which adds history and tracks how a city's soil values changed over time.
+For the orchestration of data, Two Airflow DAGs handle data loading, separated by how frequently the underlying data changes as follows:
 
-1. **Planting Intelligence Pipeline:** Runs daily at 06:00. It fetches plant, soil, weather, and water data in parallel, then logs a summary. Each task retries twice, with a five-minute delay between attempts. Catchup is disabled to prevent a restart from triggering a flood of historical runs.
+1. **Planting Intelligence Pipeline:** Runs daily at 06:00. It fetches plant, soil, weather, and water data in parallel, then logs a summary. Each task retries twice, with a five-minute delay between attempts. 
 
 2. **NASA Climate History Pipeline:** Runs every Sunday at 03:00. It refreshes ten years of NASA POWER climate history, with a two-hour execution timeout. Since historical climate data changes slowly, weekly updates are sufficient. This also ensures that the model retraining scheduled for 09:00 on Sundays uses a refreshed climate dataset that had completed several hours earlier.
 
 ### Data Warehouse & Data Mart
-
+ 
 The warehouse is a classic STAR schema with one fact table and six dimensions.
 <br>
 The fact table has a grain of one row per plant, while the dimension tables define entities like locations, plant species, dates, soil condition, water condition, and weather condition. 
 The data mart which supports machine learning consists of 4 tables covering dominant annual features, seasonal features, planting features, and city suitability. It also supports the API with plant profiles as well as city companions derived from the haversine distance, which ranks cities per plant occurrence and keeps the nearest plant within 500 kilometers.
-The model makes use of a defensive approach via more than 80 generic tests across staging, intermediate, marts, warehouse, and seeds, and ensures that a failing test stops the build before bad data reaches the marts. The weekly model retrain begins with its own data
-health check for the right amount of cities, crops, no duplicates, and a fingerprint check that skips the run if nothing changed.
+The model makes use of a defensive approach backed by 80 test cases across staging, intermediate, marts, warehouse, and seeds, and ensures that a failing test stops the build before bad data reaches the marts. The weekly model retrain begins with its own data
+quality check for the right amount of cities, crops, no duplicates, and a fingerprint check that skips the run if the data remained the same as featured in the last training.
   <br>
   <br>
   
