@@ -130,6 +130,31 @@ Also, as a statistical safeguard, if the 95% confidence interval for the perform
 The accepted model is published, and the system updates the crop suitability scores table and the explanations table.
 <br>
 
+### AI Layer
+
+The AI layer incorporates transparency, security, a human in the loop, and governance in drilling into the explainable intelligence of the system's own result.
+
+<table align="center">
+  <tr>
+    <td align="center">
+      <img src="https://github.com/datatribe-collective-labs/agritech/blob/main/images/ui-1.png?raw=true"><br>
+      <sub><b>Landing Page</b> </sub>
+    </td>
+    <td align="center">
+      <img src="https://github.com/datatribe-collective-labs/agritech/blob/main/images/ui-2.png?raw=true" height="300"><br>
+      <sub><b>Explainability UI</b> </sub>
+    </td>
+  </tr>
+</table>
+AI Governance is implemented to guide what the agent is allowed to touch, given the strict least privilege. It can only read the model's explanations and the data mart behind them, through read-only tools. It is not allowed to write data, run its own queries, or reach raw sources.
+AI Security controls who gets in and how much they can use. It also has a gateway layer which checks who is asking and applies rate limits of 10 questions a minute and 50 a day. A daily budget of 200,000 tokens controls costs, and a kill switch turns the assistant off immediately once the budget is used up, though the app's results still work.
+Guardrails work at four points, so a problem has to get past all of them:
+- Input: the question is screened before the model sees it, for off-topic requests and attempts to hijack the assistant.
+- Retrieval: the model only sees data returned by the approved tools.
+- Action: every tool call is checked before it runs.
+- Output: the final answer is verified against the data such that every number it quotes must match the app's facts. If one doesn't, the farmer sees the app's own result instead
+
+<br>
 ### UpCloud Migration & Deployment
 
 Relate platform was initially developed and tested locally using Docker Compose, with Airflow, dbt, and PostgreSQL running in separate containers. As the project progressed, the infrastructure had to be migrated to UpCloud to provide a more reliable deployment environment.
