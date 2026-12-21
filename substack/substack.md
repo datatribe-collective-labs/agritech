@@ -1,7 +1,8 @@
 ### Relate: Regenerating Soil for the Future
 Authors:
 Matthew Utti,
-Jana Lumi
+Jana Lumi,
+Kwabena Owusu Asante
 ### The problem: 
 The soil we depend on to grow our food is running out.Every second, the world loses roughly four football fields of healthy soil. By 2050, an estimated 95% of Earth's land could be degraded (Save Soil / UNEP, 2024).
 The primary driver is decades of intensive monoculture farming, planting the same crop on the same land season after season. Each harvest takes nutrients out, and a single crop puts little back. Over the years, the soil loses the organic matter and the living diversity of microbes, fungi and worms that keep it productive. Commercial farmers then lean harder on synthetic fertilisers to maintain yields, which can be expensive and doesn't rebuild what was lost.
