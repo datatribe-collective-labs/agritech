@@ -244,4 +244,4 @@ For the size of RELATE's infrastructure, UpCloud has been relatively cheap at ab
 
 The latest Ubuntu LTS image ships Python 3.14, so some package versions needed adjusting. Since this is Linux, other Python versions can be installed alongside it, and Airflow runs in its own virtual environment for this reason.
 
-UpCloud's managed PostgreSQL also lets you create several databases on one instance. We used this to keep Airflow's run history in a separate database (airflow_meta), apart from the platform data in defaultdb, so the orchestration layer can be tracked continuously.
+UpCloud's managed PostgreSQL lets one you create several databases on one instance. We used this to keep Airflow's run history in a separate database, apart from the platform data in in production. This is to ensure that the orchestration layer can be tracked continuously.
